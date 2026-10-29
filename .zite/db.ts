@@ -116,6 +116,10 @@ export type ProfilesRecordType = {
   gameState?: string;
   shopRole?: string;
   status?: string;
+  ownedItems?: string;
+  decoration?: string;
+  profileColor?: string;
+  specialRole?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -141,6 +145,10 @@ export type ProfilesRecordInput = {
   gameState: string | null;
   shopRole: string | null;
   status: string | null;
+  ownedItems: string | null;
+  decoration: string | null;
+  profileColor: string | null;
+  specialRole: string | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */
@@ -177,6 +185,7 @@ export type MessagesRecordType = {
   pinned?: boolean;
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
+  replyToId?: string;
 };
 
 /** What you may write when creating or updating a record in the "Messages" table. */
@@ -188,6 +197,7 @@ export type MessagesRecordInput = {
   imageUrl: string | null;
   isBot: string | boolean | null;
   pinned: string | boolean | null;
+  replyToId: string | null;
 };
 
 /** A record in the "Reports" table, as it is read back. */
@@ -266,6 +276,26 @@ export type AiChatsRecordInput = {
   userId: string | null;
 };
 
+/** A record in the "Trivia" table, as it is read back. */
+export type TriviaRecordType = {
+  id: string;
+  /** Primary field. "Question" */
+  question?: string;
+  answer?: string;
+  winnerId?: string;
+  active?: boolean;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Trivia" table. */
+export type TriviaRecordInput = {
+  question: string | null;
+  answer: string | null;
+  winnerId: string | null;
+  active: string | boolean | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -283,6 +313,7 @@ export const zite = {
   modApplications: createTableClient<ModApplicationsRecordType, ModApplicationsRecordInput>('ModApplications'), // "Mod Applications"
   notifications: createTableClient<NotificationsRecordType, NotificationsRecordInput>('Notifications'), // "Notifications"
   aiChats: createTableClient<AiChatsRecordType, AiChatsRecordInput>('AiChats'), // "Ai Chats"
+  trivia: createTableClient<TriviaRecordType, TriviaRecordInput>('Trivia'), // "Trivia"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

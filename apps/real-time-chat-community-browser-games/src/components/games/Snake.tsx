@@ -45,12 +45,13 @@ export default function Snake() {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="text-sm">Score {snake.length - 1} · Best {best}</div>
-      <div className="relative grid aspect-square w-full max-w-[400px] rounded-xl border bg-card" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}>
+      <div className="relative grid aspect-square w-full max-w-[400px] rounded-xl border-8 border-[#4a752c] overflow-hidden" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}>
         {Array.from({ length: N * N }).map((_, i) => {
           const x = i % N, y = Math.floor(i / N);
           const isS = snake.some(([a, b]) => a === x && b === y);
           const isF = food[0] === x && food[1] === y;
-          return <div key={i} className={isS ? 'rounded-sm bg-primary' : isF ? 'rounded-full bg-amber-400' : ''} />;
+          const head = snake[0][0] === x && snake[0][1] === y;
+          return <div key={i} className={`flex items-center justify-center ${(x + y) % 2 ? 'bg-[#a2d149]' : 'bg-[#aad751]'}`}>{isS ? <div className={`h-full w-full ${head ? 'rounded-md bg-[#3c6fd8]' : 'rounded-sm bg-[#4e7cf6]'}`} /> : isF ? <span className="text-[min(3.5vw,16px)] leading-none">🍎</span> : null}</div>;
         })}
         {(!running || over) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-background/70">

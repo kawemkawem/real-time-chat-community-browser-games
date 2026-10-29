@@ -1,6 +1,6 @@
 import type { ChatData } from '../../pages/Chat';
 import { rank } from '../../lib/shared';
-import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
+import { UserAvatar, Badges, nameColor } from './UserBits';
 
 export default function OnlineSidebar({ data, onSelect }: { data: ChatData; onSelect: (id: string) => void }) {
   const now = new Date(data.serverNow).getTime();
@@ -15,15 +15,15 @@ export default function OnlineSidebar({ data, onSelect }: { data: ChatData; onSe
   const Row = ({ p }: { p: (typeof withStatus)[number] }) => (
     <button onClick={() => onSelect(p.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-secondary">
       <div className="relative">
-        <UserAvatar url={p.avatarUrl} name={p.displayName} className="h-8 w-8" />
+        <UserAvatar url={p.avatarUrl} name={p.displayName} className="h-8 w-8" deco={p.decoration} />
         <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-sidebar ${p.online ? (p.afk ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-muted-foreground/40'}`} />
       </div>
       <div className="min-w-0">
-        <div className={`flex items-center gap-1 truncate text-sm ${p.online ? '' : 'text-muted-foreground'}`}>
+        <div className={`flex items-center gap-1 truncate text-sm ${p.online ? nameColor(p.profileColor) : 'text-muted-foreground'}`}>
           {p.displayName}{p.afk && <span className="text-[10px] font-semibold text-amber-300">AFK</span>}
         </div>
         {p.status && <div className="truncate text-[11px] italic text-muted-foreground">{p.status}</div>}
-        <div className="flex flex-wrap gap-1"><RoleBadge role={p.role} /><ShopBadge name={p.shopRole} /></div>
+        <div className="flex flex-wrap gap-1"><Badges p={p} /></div>
       </div>
     </button>
   );

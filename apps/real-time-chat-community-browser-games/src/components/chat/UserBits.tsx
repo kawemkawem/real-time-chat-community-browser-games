@@ -1,23 +1,39 @@
 import { cn } from '@project/components/lib/utils';
 import { ROLE_STYLE } from '../../lib/shared';
+import { item } from '../../lib/catalog';
 
-export function UserAvatar({ url, name, className }: { url?: string; name?: string; className?: string }) {
+export function UserAvatar({ url, name, className, deco }: { url?: string; name?: string; className?: string; deco?: string }) {
+  const ring = item(deco)?.cls;
   return url ? (
-    <img src={url} alt="" className={cn('h-9 w-9 shrink-0 rounded-full object-cover', className)} />
+    <img src={url} alt="" className={cn('h-9 w-9 shrink-0 rounded-full object-cover', className, ring)} />
   ) : (
-    <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground', className)}>
+    <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground', className, ring)}>
       {(name || '?').slice(0, 1).toUpperCase()}
     </div>
   );
 }
 
+export const nameColor = (color?: string) => item(color)?.cls || '';
+
 export function ShopBadge({ name }: { name?: string }) {
+  const it = item(name);
   if (!name) return null;
-  return <span className="rounded-md border border-primary/40 bg-primary/10 px-1.5 py-px text-[10px] font-semibold text-primary">{name}</span>;
+  return <span className={cn('rounded-md border px-1.5 py-px text-[10px] font-semibold', it?.cls || 'border-primary/40 bg-primary/10 text-primary')}>{it?.name || name}</span>;
+}
+
+export function SpecialBadge({ role }: { role?: string }) {
+  if (!role) return null;
+  return <span className="rounded-md border-2 border-red-500/80 bg-gradient-to-r from-red-600/30 to-purple-600/30 px-1.5 py-px text-[10px] font-bold text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.5)]">🎬 {role}</span>;
 }
 
 export function RoleBadge({ role }: { role?: string }) {
   const s = role ? ROLE_STYLE[role] : undefined;
   if (!s) return null;
   return <span className={cn('rounded-md border px-1.5 py-px text-[10px] font-semibold', s.color)}>{s.label}</span>;
+}
+
+type P = { role?: string; shopRole?: string; specialRole?: string };
+export function Badges({ p }: { p?: P }) {
+  if (!p) return null;
+  return <><RoleBadge role={p.role} /><SpecialBadge role={p.specialRole} /><ShopBadge name={p.shopRole} /></>;
 }

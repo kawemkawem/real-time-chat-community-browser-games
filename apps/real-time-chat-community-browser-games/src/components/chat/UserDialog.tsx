@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MessageCircle, Ban, Flag, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { errMsg, rank, ROLES } from '../../lib/shared';
-import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
+import { UserAvatar, Badges, nameColor } from './UserBits';
 import ReportDialog from './ReportDialog';
 
 type Props = { id: string; me: PollOutputType['me']; blocked: string[]; onClose: () => void; onDm: (id: string) => void; refresh: () => void };
@@ -28,7 +28,7 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   const isBlocked = blocked.includes(id);
   const mins = Number(minutes) > 0 ? Number(minutes) : undefined;
 
-  const mod = async (action: 'mute' | 'unmute' | 'ban' | 'unban' | 'kick' | 'setRole') => {
+  const mod = async (action: 'mute' | 'unmute' | 'ban' | 'unban' | 'kick' | 'setRole' | 'setSpecial') => {
     try { const r = await modAction({ targetId: id, action, reason, minutes: mins, role }); toast.success(r.message.replace(/\*\*/g, '')); load(); refresh(); }
     catch (e) { toast.error(errMsg(e)); }
   };
@@ -40,8 +40,8 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
           <>
             <div className="h-28 rounded-t-lg bg-gradient-to-r from-primary/40 to-accent bg-cover bg-center" style={p.bannerUrl ? { backgroundImage: `url(${p.bannerUrl})` } : undefined} />
             <div className="px-6 pb-6">
-              <UserAvatar url={p.avatarUrl} name={p.displayName} className="-mt-10 h-20 w-20 border-4 border-background text-2xl" />
-              <DialogTitle className="mt-2 flex items-center gap-2 text-xl">{p.displayName} <RoleBadge role={p.role} /><ShopBadge name={p.shopRole} /></DialogTitle>
+              <UserAvatar url={p.avatarUrl} name={p.displayName} className="-mt-10 h-20 w-20 border-4 border-background text-2xl" deco={p.decoration} />
+              <DialogTitle className="mt-2 flex items-center gap-2 text-xl"><span className={nameColor(p.profileColor)}>{p.displayName}</span> <Badges p={p} /></DialogTitle>
               {p.roleExpires && <p className="text-xs text-muted-foreground">Temp Mod until {new Date(p.roleExpires).toLocaleString()}</p>}
               <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{p.bio || 'No bio yet.'}</p>
               <p className="mt-2 text-sm">🪙 {p.coins ?? 0} coins · 🔥 {p.streak ?? 0} day streak</p>
@@ -71,6 +71,9 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
                   </div>
                   <p className="text-[11px] text-muted-foreground">Leave minutes empty for permanent. Kick = 5 minute timeout.</p>
                 </div>
+              )}
+              {me.role === 'Owner' && !self && (
+                <Button size="sm" variant="outline" className="mt-3" onClick={() => mod('setSpecial')}>🎬 {p.specialRole ? 'Remove' : 'Give'} Content Creator</Button>
               )}
               {canRole && (
                 <div className="mt-3 space-y-2 rounded-xl border bg-secondary/40 p-3">

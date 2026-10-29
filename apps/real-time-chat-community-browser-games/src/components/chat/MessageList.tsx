@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
-import { Pin, PinOff, Trash2, Flag, Bot } from 'lucide-react';
+import { Pin, PinOff, Trash2, Flag, Bot, Reply } from 'lucide-react';
 import { messageAction } from 'zitejs/api';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
 import type { ChatData, ProfileLite } from '../../pages/Chat';
 import { errMsg, rank, SHARK } from '../../lib/shared';
-import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
+import { UserAvatar, Badges, nameColor } from './UserBits';
 import ReportDialog from './ReportDialog';
 
 type Msg = ChatData['messages'][number];
@@ -19,8 +19,8 @@ function renderText(t: string): ReactNode[] {
   );
 }
 
-export default function MessageList({ data, profiles, onUser, refresh, isDm }: {
-  data: ChatData; profiles: Map<string, ProfileLite>; onUser: (id: string) => void; refresh: () => void; isDm: boolean;
+export default function MessageList({ data, profiles, onUser, refresh, isDm, onReply }: {
+  data: ChatData; profiles: Map<string, ProfileLite>; onUser: (id: string) => void; refresh: () => void; isDm: boolean; onReply: (m: Msg) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [report, setReport] = useState<Msg | null>(null);
@@ -61,13 +61,16 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm }: {
               <div className="w-9 shrink-0">
                 {!grouped && (bot
                   ? <img src={SHARK} alt="" className="shark-cutout h-9 w-9 rounded-full object-cover" />
-                  : <button onClick={() => p && onUser(p.id)}><UserAvatar url={p?.avatarUrl} name={p?.displayName} /></button>)}
+                  : <button onClick={() => p && onUser(p.id)}><UserAvatar url={p?.avatarUrl} name={p?.displayName} deco={p?.decoration} /></button>)}
               </div>
               <div className="min-w-0 flex-1">
+                {m.replyToId && (() => { const o = data.messages.find((x) => x.id === m.replyToId); const op = o && profiles.get(o.authorId || ''); return (
+                  <div className="mb-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><Reply className="h-3 w-3 -scale-x-100" /><span className="font-semibold">@{op?.displayName || (o?.isBot ? 'TralaBot' : 'message')}</span><span className="truncate">{o ? (o.content || '[image]') : 'older message'}</span></div>
+                ); })()}
                 {!grouped && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button className="font-semibold hover:underline" onClick={() => p && onUser(p.id)}>{bot ? 'TralaBot' : p?.displayName || 'deleted user'}</button>
-                    {bot ? <span className="flex items-center gap-0.5 rounded bg-primary px-1 text-[10px] font-bold text-primary-foreground"><Bot className="h-3 w-3" />BOT</span> : <><RoleBadge role={p?.role} /><ShopBadge name={p?.shopRole} /></>}
+                    <button className={cn('font-semibold hover:underline', nameColor(p?.profileColor))} onClick={() => p && onUser(p.id)}>{bot ? 'TralaBot' : p?.displayName || 'deleted user'}</button>
+                    {bot ? <span className="flex items-center gap-0.5 rounded bg-primary px-1 text-[10px] font-bold text-primary-foreground"><Bot className="h-3 w-3" />BOT</span> : <Badges p={p} />}
                     <span className="text-[11px] text-muted-foreground">{m.created ? format(new Date(m.created), 'MMM d, h:mm a') : ''}</span>
                   </div>
                 )}
@@ -76,6 +79,7 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm }: {
               </div>
               <div className="absolute -top-3 right-2 hidden gap-1 rounded-lg border bg-popover p-1 shadow group-hover:flex">
                 {(staff || isDm) && <IconBtn title={m.pinned ? 'Unpin' : 'Pin'} onClick={() => act(m.id, m.pinned ? 'unpin' : 'pin')}>{m.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</IconBtn>}
+                <IconBtn title="Reply" onClick={() => onReply(m)}><Reply className="h-3.5 w-3.5" /></IconBtn>
                 {!mine && !bot && <IconBtn title="Report" onClick={() => setReport(m)}><Flag className="h-3.5 w-3.5" /></IconBtn>}
                 {(mine || staff) && <IconBtn title="Delete" onClick={() => act(m.id, 'delete')}><Trash2 className="h-3.5 w-3.5 text-destructive" /></IconBtn>}
               </div>

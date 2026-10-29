@@ -12,7 +12,7 @@ export default createEndpoint({
     const p = await zite.profiles.findOne({ id: input.id });
     if (!p) fail('User not found.');
     return {
-      id: p!.id, displayName: p!.displayName, role: p!.role, shopRole: p!.shopRole, avatarUrl: p!.avatarUrl, bannerUrl: p!.bannerUrl,
+      id: p!.id, displayName: p!.displayName, role: p!.role, shopRole: p!.shopRole, specialRole: p!.specialRole, decoration: p!.decoration, profileColor: p!.profileColor, ownedItems: p!.ownedItems, avatarUrl: p!.avatarUrl, bannerUrl: p!.bannerUrl,
       bio: p!.bio, coins: p!.coins, streak: p!.streak, roleExpires: p!.roleExpires,
       mutedUntil: p!.mutedUntil, bannedUntil: p!.bannedUntil, lastSeen: p!.lastSeen,
     };

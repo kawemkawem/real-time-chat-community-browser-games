@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { botPost, claimDaily, coinflip, fail, getActiveMe, steal } from '../lib/server';
-import { buy, give } from '../lib/casinoGames';
+import { buy, give, equip, unequip } from '../lib/casinoGames';
 
 const SYMBOLS = ['🦈', '👟', '🍕', '🍝', '💎', '7️⃣'];
 const PAYOUT: Record<string, number> = { '🦈': 10, '👟': 5, '🍕': 4, '🍝': 3, '💎': 15, '7️⃣': 25 };
@@ -11,7 +11,7 @@ export default createEndpoint({
   description: 'Casino and coin actions: daily, coinflip, slots, high card, steal, leaderboard',
   authenticated: true,
   inputSchema: z.object({
-    game: z.enum(['daily', 'coinflip', 'slots', 'highcard', 'steal', 'leaderboard', 'buy', 'give']),
+    game: z.enum(['daily', 'coinflip', 'slots', 'highcard', 'steal', 'leaderboard', 'buy', 'give', 'equip', 'unequip']),
     bet: z.number().optional(),
     pick: z.string().optional(),
     targetId: z.string().optional(),
@@ -26,9 +26,11 @@ export default createEndpoint({
     };
     switch (input.game) {
       case 'leaderboard': {
-        const { records } = await zite.profiles.findAll({ sort: [{ field: 'coins', direction: 'desc' }], limit: 25, fields: ['id', 'displayName', 'avatarUrl', 'coins', 'role', 'streak', 'shopRole'] });
+        const { records } = await zite.profiles.findAll({ sort: [{ field: 'coins', direction: 'desc' }], limit: 25, fields: ['id', 'displayName', 'avatarUrl', 'coins', 'role', 'streak', 'shopRole', 'specialRole', 'decoration', 'profileColor'] });
         return { leaderboard: records };
       }
+      case 'equip': return { text: await equip(me, input.pick || '') };
+      case 'unequip': return { text: await unequip(me, input.pick || '') };
       case 'buy': return { text: await buy(me, input.pick || '') };
       case 'give': {
         const t = input.targetId ? await zite.profiles.findOne({ id: input.targetId }) : undefined;

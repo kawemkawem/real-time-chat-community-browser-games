@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { applyMod, fail, getActiveMe, setRole } from '../lib/server';
+import { applyMod, fail, getActiveMe, log, notify, setRole } from '../lib/server';
 
 export default createEndpoint({
   description: 'Staff moderation: mute, kick, ban, unban, unmute, or change a role',
   authenticated: true,
   inputSchema: z.object({
     targetId: z.string(),
-    action: z.enum(['mute', 'unmute', 'ban', 'unban', 'kick', 'setRole']),
+    action: z.enum(['mute', 'unmute', 'ban', 'unban', 'kick', 'setRole', 'setSpecial']),
     reason: z.string().optional(),
     minutes: z.number().optional(),
     role: z.string().optional(),
@@ -18,6 +18,15 @@ export default createEndpoint({
     const me = await getActiveMe(context.user.id);
     const target = await zite.profiles.findOne({ id: input.targetId });
     if (!target) fail('User not found.');
+    if (input.action === 'setSpecial') {
+      if (me.role !== 'Owner') fail('Only the Owner can give Content Creator.');
+      const on = !target!.specialRole;
+      await zite.profiles.update({ id: target!.id, record: { specialRole: on ? 'Content Creator' : null } });
+      const msg = `🎬 **${target!.displayName}** ${on ? 'is now a Content Creator' : 'is no longer a Content Creator'} — set by ${me.displayName}`;
+      await log(msg);
+      await notify([target!.id], on ? 'You were given the 🎬 Content Creator role!' : 'Your Content Creator role was removed', '/chat');
+      return { message: msg };
+    }
     if (input.action === 'setRole') return { message: await setRole(me, target!, input.role || 'Member', input.minutes) };
     return { message: await applyMod(me, target!, input.action, input.minutes, input.reason || '') };
   },

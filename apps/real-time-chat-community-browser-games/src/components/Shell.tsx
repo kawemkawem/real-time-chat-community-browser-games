@@ -6,15 +6,15 @@ import { Toaster } from '@project/components/ui/sonner';
 import { SHARK } from '../lib/shared';
 
 const ITEMS = [
-  { to: '/chat', label: 'Chatroom', icon: MessageCircle },
+  { to: '/', label: 'Home', icon: Home },
   { to: '/games', label: 'Games', icon: Gamepad2 },
-  { to: '/ai', label: 'Speak to AI', icon: Bot },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/casino', label: 'Casino', icon: Coins },
-  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/applications', label: 'Mod Applications', icon: ClipboardList },
+  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/terms', label: 'Rules', icon: ScrollText },
-  { to: '/', label: 'Home', icon: Home },
+  { to: '/ai', label: 'Speak to AI', icon: Bot },
 ];
 
 export default function Shell() {
@@ -62,7 +62,7 @@ export default function Shell() {
           <Plus className="h-5 w-5" />
         </motion.button>
       </div>
-      <Toaster />
+      <Toaster position="bottom-right" />
     </div>
   );
 }

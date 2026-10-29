@@ -1,13 +1,8 @@
 import { zite } from 'zitejs/db';
 import { fail, notify, type Profile } from './server';
 
-export const SHOP = [
-  { id: 'sneakerhead', name: '👟 Sneakerhead', price: 500 },
-  { id: 'sharklord', name: '🦈 Shark Lord', price: 1500 },
-  { id: 'diamondfin', name: '💎 Diamond Fin', price: 4000 },
-  { id: 'brainrotking', name: '🧠 Brainrot King', price: 10000 },
-  { id: 'tralalegend', name: '🌊 Tralalegend', price: 25000 },
-];
+import { SHOP, item } from './catalog';
+export { SHOP };
 
 type State =
   | { type: 'bj'; bet: number; player: number[]; dealer: number[] }
@@ -132,14 +127,38 @@ export async function give(me: Profile, target: Profile, amount: number) {
 }
 
 export function shopText() {
-  return `🛒 **Role Shop** — ${SHOP.map((s) => `${s.name}: ${s.price} (/buy ${s.id})`).join(' · ')}`;
+  return `🛒 **Shop** — ${SHOP.map((s) => `${s.name}: ${s.price} (/buy ${s.id})`).join(' · ')}. Equip with /equip <id>, remove with /unequip <role|decoration|color>.`;
 }
 
+const owned = (me: Profile) => {
+  const set = new Set((me.ownedItems || '').split(',').filter(Boolean));
+  const legacy = item(me.shopRole);
+  if (legacy) set.add(legacy.id);
+  return set;
+};
+const slot = { role: 'shopRole', decoration: 'decoration', color: 'profileColor' } as const;
+
 export async function buy(me: Profile, id: string) {
-  const item = SHOP.find((s) => s.id === id.toLowerCase());
-  if (!item) fail('Unknown item. Type /shop to see what you can buy.');
-  if (me.shopRole === item!.name) fail('You already have that role.');
-  if ((me.coins || 0) < item!.price) fail(`You need ${item!.price} coins.`);
-  await zite.profiles.update({ id: me.id, record: { coins: (me.coins || 0) - item!.price, shopRole: item!.name } });
-  return `🛒 ${me.displayName} bought the **${item!.name}** role!`;
+  const it = item(id.toLowerCase());
+  if (!it) fail('Unknown item. Type /shop to see what you can buy.');
+  const set = owned(me);
+  if (set.has(it!.id)) fail('You already own that.');
+  if ((me.coins || 0) < it!.price) fail(`You need ${it!.price} coins.`);
+  set.add(it!.id);
+  await zite.profiles.update({ id: me.id, record: { coins: (me.coins || 0) - it!.price, ownedItems: [...set].join(','), [slot[it!.kind]]: it!.id } });
+  return `🛒 ${me.displayName} bought and equipped **${it!.name}**!`;
+}
+
+export async function equip(me: Profile, id: string) {
+  const it = item(id.toLowerCase());
+  if (!it || !owned(me).has(it.id)) fail("You don't own that item.");
+  await zite.profiles.update({ id: me.id, record: { [slot[it!.kind]]: it!.id } });
+  return `✨ ${me.displayName} equipped **${it!.name}**`;
+}
+
+export async function unequip(me: Profile, kind: string) {
+  const k = kind.toLowerCase() as keyof typeof slot;
+  if (!slot[k]) fail('Use /unequip role, decoration or color.');
+  await zite.profiles.update({ id: me.id, record: { [slot[k]]: null } });
+  return `✨ ${me.displayName} unequipped their ${k}.`;
 }

@@ -5,8 +5,9 @@ import { sendMessage } from 'zitejs/api';
 import { toast } from 'sonner';
 import { errMsg } from '../../lib/shared';
 
-export default function Composer({ channelId, dmWith, placeholder, refresh }: {
+export default function Composer({ channelId, dmWith, placeholder, refresh, replyTo, clearReply }: {
   channelId?: string; dmWith?: string; placeholder: string; refresh: () => void;
+  replyTo: { id: string; name: string; text: string } | null; clearReply: () => void;
 }) {
   const [text, setText] = useState('');
   const [image, setImage] = useState<string | null>(null);
@@ -20,8 +21,9 @@ export default function Composer({ channelId, dmWith, placeholder, refresh }: {
     const content = text;
     setText('');
     try {
-      await sendMessage({ channelId, dmWith, content, imageUrl: image || undefined });
+      await sendMessage({ channelId, dmWith, content, imageUrl: image || undefined, replyToId: replyTo?.id });
       setImage(null);
+      clearReply();
       refresh();
     } catch (e) {
       setText(content);
@@ -37,6 +39,12 @@ export default function Composer({ channelId, dmWith, placeholder, refresh }: {
 
   return (
     <div className="border-t bg-background/60 p-3 backdrop-blur">
+      {replyTo && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-1.5 text-xs">
+          <span className="text-muted-foreground">Replying to</span><b>@{replyTo.name}</b><span className="truncate text-muted-foreground">{replyTo.text}</span>
+          <button onClick={clearReply} className="ml-auto"><X className="h-3 w-3" /></button>
+        </div>
+      )}
       {image && (
         <div className="relative mb-2 inline-block">
           <img src={image} alt="" className="h-24 rounded-lg border" />

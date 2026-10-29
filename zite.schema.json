@@ -268,6 +268,42 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "fkKPqQWd5qQ",
+          "sdkName": "ownedItems",
+          "definition": {
+            "name": "Owned Items",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcGGjgDitmz",
+          "sdkName": "decoration",
+          "definition": {
+            "name": "Decoration",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foH6tccJ7eG",
+          "sdkName": "profileColor",
+          "definition": {
+            "name": "Profile Color",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsYByXXn2rp",
+          "sdkName": "specialRole",
+          "definition": {
+            "name": "Special Role",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -408,6 +444,15 @@
               "timeFormat": "12h",
               "displayTimeZone": false
             }
+          }
+        },
+        {
+          "id": "f11a8Ah6tDc",
+          "sdkName": "replyToId",
+          "definition": {
+            "name": "Reply To Id",
+            "type": "single_line_text",
+            "template": {}
           }
         }
       ]
@@ -655,6 +700,64 @@
             "name": "User Id",
             "type": "single_line_text",
             "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tgnhw3jM6xJ",
+      "sdkName": "trivia",
+      "name": "Trivia",
+      "primaryFieldId": "fn982izHvdM",
+      "fields": [
+        {
+          "id": "fn982izHvdM",
+          "sdkName": "question",
+          "definition": {
+            "name": "Question",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3f99wKfb3V",
+          "sdkName": "answer",
+          "definition": {
+            "name": "Answer",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5JPnNCuMjn",
+          "sdkName": "winnerId",
+          "definition": {
+            "name": "Winner Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbyubGiSFc5",
+          "sdkName": "active",
+          "definition": {
+            "name": "Active",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9Tf3Dsf72H",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
           }
         }
       ]

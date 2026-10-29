@@ -5,8 +5,9 @@ import {
   applyMod, botPost, claimDaily, coinflip, fail, findByName, getActiveMe, isStaff, log, notify, rank, steal, type Profile,
 } from '../lib/server';
 import * as G from '../lib/casinoGames';
+import { postTrivia, checkTrivia } from '../lib/trivia';
 
-const HELP = `**Commands** — Coins: /balance, /daily, /status <message>, /give @user <amount>, /shop, /buy <item>, /steal @user. **#casino only:** /coinflip <bet> <heads|tails>, /blackjack <bet> then /hit or /stand, /tower <bet> then /climb <1-3> or /cashout, /dice <bet> <1-6>, /roulette <bet> <red|black|green>. Staff: /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
+const HELP = `**Commands** — Coins: /balance, /daily, /status <message>, /give @user <amount>, /shop, /buy <item>, /steal @user. **#casino only:** /coinflip <bet> <heads|tails>, /blackjack <bet> then /hit or /stand, /tower <bet> then /climb <1-3> or /cashout, /dice <bet> <1-6>, /roulette <bet> <red|black|green>. Shop: /equip <id>, /unequip <role|decoration|color>. Staff: /trivia, /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
 
 async function bot(channelId: string | undefined, dmKey: string | undefined, content: string) {
   await zite.messages.create({ record: { content, channelId: channelId || null, dmKey: dmKey || null, isBot: true, authorId: 'bot' } });
@@ -56,6 +57,9 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
       await zite.profiles.update({ id: me.id, record: { status: status || null } });
       return reply(status ? `✨ ${me.displayName} set their status: "${status}"` : `✨ ${me.displayName} cleared their status.`);
     }
+    case '/equip': return reply(await G.equip(me, args[0] || ''));
+    case '/unequip': return reply(await G.unequip(me, args[0] || ''));
+    case '/trivia': needStaff(); await postTrivia(); return;
     case '/shop': return reply(G.shopText());
     case '/buy': return reply(await G.buy(me, args[0] || ''));
     case '/steal': return reply(await steal(me, await target()));
@@ -102,6 +106,7 @@ export default createEndpoint({
     dmWith: z.string().optional(),
     content: z.string().max(2000),
     imageUrl: z.string().optional(),
+    replyToId: z.string().optional(),
   }),
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
@@ -136,7 +141,7 @@ export default createEndpoint({
     }
 
     await zite.messages.create({
-      record: { content, channelId: dmKey ? null : input.channelId!, dmKey: dmKey || null, authorId: me.id, imageUrl: input.imageUrl || null, isBot: false, pinned: false },
+      record: { content, channelId: dmKey ? null : input.channelId!, dmKey: dmKey || null, authorId: me.id, imageUrl: input.imageUrl || null, isBot: false, pinned: false, replyToId: input.replyToId || null },
     });
 
     if (dmKey) {
@@ -146,7 +151,16 @@ export default createEndpoint({
       if (mentions.length) {
         const { records } = await zite.profiles.findAll({ limit: 2000, fields: ['id', 'displayName'] });
         const ids = records.filter((p) => mentions.includes((p.displayName || '').toLowerCase()) && p.id !== me.id).map((p) => p.id);
-        if (ids.length) await notify(ids, `📣 ${me.displayName} mentioned you in #${channelName}`, `/chat?channel=${input.channelId}`);
+        if (ids.length) await notify(ids, `📣 Mention · ${me.displayName} in #${channelName}: "${content.slice(0, 120)}"`, `/chat?channel=${input.channelId}`);
+      }
+      if (input.replyToId) {
+        const orig = await zite.messages.findOne({ id: input.replyToId });
+        if (orig?.authorId && orig.authorId !== 'bot' && orig.authorId !== me.id) {
+          await notify([orig.authorId], `↩️ Reply · ${me.displayName} in #${channelName}: "${content.slice(0, 120)}"`, `/chat?channel=${input.channelId}`);
+        }
+      }
+      if (channelName === 'general') await checkTrivia(me, content, input.channelId!);
+      {
       }
       if (channelName === 'announcements') {
         const { records } = await zite.profiles.findAll({ limit: 2000, fields: ['id'] });

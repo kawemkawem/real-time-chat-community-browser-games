@@ -19,6 +19,7 @@ export default function Chat() {
   const dmWith = params.get('dm') || undefined;
   const [data, setData] = useState<ChatData | null>(null);
   const [viewUser, setViewUser] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<ChatData['messages'][number] | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [usersOpen, setUsersOpen] = useState(false);
   const active = useRef(true);
@@ -52,7 +53,11 @@ export default function Chat() {
   useEffect(() => {
     if (!data) return;
     for (const n of data.notifications) {
-      if (prevNotif.current.size && !prevNotif.current.has(n.id)) toast(n.text || 'New notification');
+      if (prevNotif.current.size && !prevNotif.current.has(n.id)) {
+        const m = (n.text || '').match(/^(📣 Mention|↩️ Reply) · (.+?): "([\s\S]*)"$/);
+        if (m) toast(`${m[1].includes('Reply') ? '↩️ Reply' : '📣 Mention'} from ${m[2]}`, { description: m[3], duration: 6000 });
+        else toast(n.text || 'New notification');
+      }
     }
     prevNotif.current = new Set(data.notifications.map((n) => n.id).concat('init'));
   }, [data]);
@@ -82,8 +87,8 @@ export default function Chat() {
           </h2>
           <button className="ml-auto lg:hidden" onClick={() => setUsersOpen(true)}><Users className="h-5 w-5" /></button>
         </header>
-        <MessageList data={data} profiles={profiles} onUser={setViewUser} refresh={refresh} isDm={!!dmWith} />
-        <Composer channelId={dmWith ? undefined : channel?.id} dmWith={dmWith} placeholder={dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} />
+        <MessageList data={data} profiles={profiles} onUser={setViewUser} refresh={refresh} isDm={!!dmWith} onReply={setReplyTo} />
+        <Composer channelId={dmWith ? undefined : channel?.id} dmWith={dmWith} placeholder={dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} replyTo={replyTo ? { id: replyTo.id, name: replyTo.isBot ? 'TralaBot' : profiles.get(replyTo.authorId || '')?.displayName || 'user', text: replyTo.content || '[image]' } : null} clearReply={() => setReplyTo(null)} />
       </section>
       <aside className="hidden w-60 shrink-0 border-l bg-sidebar/60 backdrop-blur lg:block">{online}</aside>
       {viewUser && <UserDialog id={viewUser} me={data.me} blocked={data.blocked} onClose={() => setViewUser(null)} onDm={(id) => { setViewUser(null); go({ dm: id }); }} refresh={refresh} />}

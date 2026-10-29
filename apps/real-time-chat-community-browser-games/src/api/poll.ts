@@ -28,7 +28,7 @@ export default createEndpoint({
     const [{ records: profiles }, { records: notifs }, { records: dmMsgs }] = await Promise.all([
       zite.profiles.findAll({
         limit: 2000,
-        fields: ['id', 'displayName', 'avatarUrl', 'role', 'lastSeen', 'lastActive', 'coins', 'shopRole', 'status'],
+        fields: ['id', 'displayName', 'avatarUrl', 'role', 'lastSeen', 'lastActive', 'coins', 'shopRole', 'status', 'specialRole', 'decoration', 'profileColor'],
       }),
       zite.notifications.findAll({ filters: { userId: me.id, read: false }, sort: [{ field: 'created', direction: 'desc' }], limit: 30 }),
       zite.messages.findAll({ filters: { dmKey: { contains: me.id } }, sort: [{ field: 'created', direction: 'desc' }], limit: 300, fields: ['dmKey'] }),
