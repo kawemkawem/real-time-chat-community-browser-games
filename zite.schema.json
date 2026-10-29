@@ -241,6 +241,24 @@
             "type": "checkbox",
             "template": {}
           }
+        },
+        {
+          "id": "f8bSfHv24Fc",
+          "sdkName": "gameState",
+          "definition": {
+            "name": "Game State",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fek36BRtRrZ",
+          "sdkName": "shopRole",
+          "definition": {
+            "name": "Shop Role",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },

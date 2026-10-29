@@ -15,11 +15,11 @@ export const fail = (msg: string): never => {
 };
 
 const DEFAULT_CHANNELS = [
-  { name: 'general', staffPostOnly: false, staffViewOnly: false, position: 1 },
+  { name: 'rules', staffPostOnly: true, staffViewOnly: false, position: 1 },
   { name: 'announcements', staffPostOnly: true, staffViewOnly: false, position: 2 },
-  { name: 'casino', staffPostOnly: false, staffViewOnly: false, position: 3 },
-  { name: 'games', staffPostOnly: false, staffViewOnly: false, position: 4 },
-  { name: 'moderation-logs', staffPostOnly: true, staffViewOnly: true, position: 5 },
+  { name: 'general', staffPostOnly: false, staffViewOnly: false, position: 3 },
+  { name: 'casino', staffPostOnly: false, staffViewOnly: false, position: 4 },
+  { name: 'moderation-logs', staffPostOnly: true, staffViewOnly: true, position: 99 },
 ];
 
 export async function ensureChannels() {

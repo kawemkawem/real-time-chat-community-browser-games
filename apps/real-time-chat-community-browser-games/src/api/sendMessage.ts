@@ -4,14 +4,15 @@ import { zite } from 'zitejs/db';
 import {
   applyMod, botPost, claimDaily, coinflip, fail, findByName, getActiveMe, isStaff, log, notify, rank, steal, type Profile,
 } from '../lib/server';
+import * as G from '../lib/casinoGames';
 
-const HELP = `**Commands** — Members: /balance, /daily, /coinflip <bet> <heads|tails>, /steal @user, /help. Staff: /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
+const HELP = `**Commands** — Coins: /balance, /daily, /give @user <amount>, /shop, /buy <item>, /steal @user. **#casino only:** /coinflip <bet> <heads|tails>, /blackjack <bet> then /hit or /stand, /tower <bet> then /climb <1-3> or /cashout, /dice <bet> <1-6>, /roulette <bet> <red|black|green>. Staff: /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
 
 async function bot(channelId: string | undefined, dmKey: string | undefined, content: string) {
   await zite.messages.create({ record: { content, channelId: channelId || null, dmKey: dmKey || null, isBot: true, authorId: 'bot' } });
 }
 
-async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: string) {
+async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: string, channelName = '') {
   const [cmd, ...args] = raw.trim().split(/\s+/);
   const reply = (t: string) => bot(channelId, dmKey, t);
   const needStaff = () => { if (!isStaff(me)) fail('That command is staff-only.'); };
@@ -22,11 +23,24 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
   };
   const parseDur = () => { const n = Number(args[1]); return Number.isFinite(n) && n > 0 ? { minutes: n, reason: args.slice(2).join(' ') } : { minutes: undefined, reason: args.slice(1).join(' ') }; };
 
+  const casinoOnly = () => { if (channelName !== 'casino') fail('Casino games only work in #casino 🎰'); };
+
   switch (cmd.toLowerCase()) {
     case '/help': return reply(HELP);
     case '/balance': return reply(`💰 ${me.displayName} has **${me.coins || 0}** coins. Streak: ${me.streak || 0} 🔥`);
     case '/daily': return reply((await claimDaily(me)).text);
-    case '/coinflip': return reply((await coinflip(me, Number(args[0]), args[1] || 'heads')).text);
+    case '/coinflip': casinoOnly(); return reply((await coinflip(me, Number(args[0]), args[1] || 'heads')).text);
+    case '/blackjack': case '/bj': casinoOnly(); return reply(await G.blackjackStart(me, Number(args[0])));
+    case '/hit': casinoOnly(); return reply(await G.blackjackHit(me));
+    case '/stand': casinoOnly(); return reply(await G.blackjackStand(me));
+    case '/tower': casinoOnly(); return reply(await G.towerStart(me, Number(args[0])));
+    case '/climb': casinoOnly(); return reply(await G.towerClimb(me, Number(args[0])));
+    case '/cashout': casinoOnly(); return reply(await G.towerCashout(me));
+    case '/dice': casinoOnly(); return reply(await G.dice(me, Number(args[0]), Number(args[1])));
+    case '/roulette': casinoOnly(); return reply(await G.roulette(me, Number(args[0]), args[1] || ''));
+    case '/give': return reply(await G.give(me, await target(), Number(args[1])));
+    case '/shop': return reply(G.shopText());
+    case '/buy': return reply(await G.buy(me, args[0] || ''));
     case '/steal': return reply(await steal(me, await target()));
     case '/ban': case '/mute': { needStaff(); const t = await target(); const d = parseDur(); const txt = await applyMod(me, t, cmd.slice(1) as 'ban', d.minutes, d.reason); return reply(txt); }
     case '/kick': { needStaff(); const t = await target(); return reply(await applyMod(me, t, 'kick', undefined, args.slice(1).join(' '))); }
@@ -96,10 +110,11 @@ export default createEndpoint({
       if (ch!.staffViewOnly && r < 1) fail('No access.');
       if (ch!.locked && r < 4 && !content.startsWith('/unlock')) fail('🔒 This chat is locked.');
       if (ch!.staffPostOnly && r < 1) fail('Only staff can post here.');
+      if (channelName === 'rules' && me.role !== 'Owner') fail('Only the Owner can post in #rules.');
     }
 
     if (content.startsWith('/')) {
-      await runCommand(me, content, input.channelId, dmKey);
+      await runCommand(me, content, input.channelId, dmKey, channelName);
       return { ok: true };
     }
 

@@ -113,6 +113,8 @@ export type ProfilesRecordType = {
   lastSteal?: string;
   blockedIds?: string;
   agreedTerms?: boolean;
+  gameState?: string;
+  shopRole?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -135,6 +137,8 @@ export type ProfilesRecordInput = {
   lastSteal: string | Date | null;
   blockedIds: string | null;
   agreedTerms: string | boolean | null;
+  gameState: string | null;
+  shopRole: string | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */

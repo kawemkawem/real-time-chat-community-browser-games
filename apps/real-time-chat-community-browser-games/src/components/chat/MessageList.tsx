@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
 import type { ChatData, ProfileLite } from '../../pages/Chat';
 import { errMsg, rank, SHARK } from '../../lib/shared';
-import { UserAvatar, RoleBadge } from './UserBits';
+import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
 import ReportDialog from './ReportDialog';
 
 type Msg = ChatData['messages'][number];
@@ -67,7 +67,7 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm }: {
                 {!grouped && (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button className="font-semibold hover:underline" onClick={() => p && onUser(p.id)}>{bot ? 'TralaBot' : p?.displayName || 'deleted user'}</button>
-                    {bot ? <span className="flex items-center gap-0.5 rounded bg-primary px-1 text-[10px] font-bold text-primary-foreground"><Bot className="h-3 w-3" />BOT</span> : <RoleBadge role={p?.role} />}
+                    {bot ? <span className="flex items-center gap-0.5 rounded bg-primary px-1 text-[10px] font-bold text-primary-foreground"><Bot className="h-3 w-3" />BOT</span> : <><RoleBadge role={p?.role} /><ShopBadge name={p?.shopRole} /></>}
                     <span className="text-[11px] text-muted-foreground">{m.created ? format(new Date(m.created), 'MMM d, h:mm a') : ''}</span>
                   </div>
                 )}

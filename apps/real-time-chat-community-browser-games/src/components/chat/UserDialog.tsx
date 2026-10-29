@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MessageCircle, Ban, Flag, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { errMsg, rank, ROLES } from '../../lib/shared';
-import { UserAvatar, RoleBadge } from './UserBits';
+import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
 import ReportDialog from './ReportDialog';
 
 type Props = { id: string; me: PollOutputType['me']; blocked: string[]; onClose: () => void; onDm: (id: string) => void; refresh: () => void };
@@ -41,7 +41,7 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
             <div className="h-28 rounded-t-lg bg-gradient-to-r from-primary/40 to-accent bg-cover bg-center" style={p.bannerUrl ? { backgroundImage: `url(${p.bannerUrl})` } : undefined} />
             <div className="px-6 pb-6">
               <UserAvatar url={p.avatarUrl} name={p.displayName} className="-mt-10 h-20 w-20 border-4 border-background text-2xl" />
-              <DialogTitle className="mt-2 flex items-center gap-2 text-xl">{p.displayName} <RoleBadge role={p.role} /></DialogTitle>
+              <DialogTitle className="mt-2 flex items-center gap-2 text-xl">{p.displayName} <RoleBadge role={p.role} /><ShopBadge name={p.shopRole} /></DialogTitle>
               {p.roleExpires && <p className="text-xs text-muted-foreground">Temp Mod until {new Date(p.roleExpires).toLocaleString()}</p>}
               <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{p.bio || 'No bio yet.'}</p>
               <p className="mt-2 text-sm">🪙 {p.coins ?? 0} coins · 🔥 {p.streak ?? 0} day streak</p>

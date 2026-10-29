@@ -11,6 +11,11 @@ export function UserAvatar({ url, name, className }: { url?: string; name?: stri
   );
 }
 
+export function ShopBadge({ name }: { name?: string }) {
+  if (!name) return null;
+  return <span className="rounded-md border border-primary/40 bg-primary/10 px-1.5 py-px text-[10px] font-semibold text-primary">{name}</span>;
+}
+
 export function RoleBadge({ role }: { role?: string }) {
   const s = role ? ROLE_STYLE[role] : undefined;
   if (!s) return null;

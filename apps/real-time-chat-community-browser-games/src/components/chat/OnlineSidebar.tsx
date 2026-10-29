@@ -1,6 +1,6 @@
 import type { ChatData } from '../../pages/Chat';
 import { rank } from '../../lib/shared';
-import { UserAvatar, RoleBadge } from './UserBits';
+import { UserAvatar, RoleBadge, ShopBadge } from './UserBits';
 
 export default function OnlineSidebar({ data, onSelect }: { data: ChatData; onSelect: (id: string) => void }) {
   const now = new Date(data.serverNow).getTime();
@@ -22,7 +22,7 @@ export default function OnlineSidebar({ data, onSelect }: { data: ChatData; onSe
         <div className={`flex items-center gap-1 truncate text-sm ${p.online ? '' : 'text-muted-foreground'}`}>
           {p.displayName}{p.afk && <span className="text-[10px] font-semibold text-amber-300">AFK</span>}
         </div>
-        <RoleBadge role={p.role} />
+        <div className="flex flex-wrap gap-1"><RoleBadge role={p.role} /><ShopBadge name={p.shopRole} /></div>
       </div>
     </button>
   );

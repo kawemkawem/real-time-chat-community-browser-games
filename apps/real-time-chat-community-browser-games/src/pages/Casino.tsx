@@ -5,7 +5,7 @@ import { Input } from '@project/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
-import { errMsg } from '../lib/shared';
+import { errMsg, SHOP } from '../lib/shared';
 
 type Result = CasinoOutputType & { text?: string; coins?: number; reels?: string[] };
 
@@ -19,7 +19,7 @@ export default function Casino() {
   const load = () => poll({}).then((r) => { setMe(r.me); setUsers(r.profiles.filter((p) => p.id !== r.me.id)); });
   useEffect(() => { load(); }, []);
 
-  const play = async (game: 'daily' | 'coinflip' | 'slots' | 'highcard' | 'steal', pick?: string) => {
+  const play = async (game: 'daily' | 'coinflip' | 'slots' | 'highcard' | 'steal' | 'buy' | 'give', pick?: string) => {
     setBusy(true);
     try {
       const r = (await casino({ game, bet: Number(bet), pick, targetId: target || undefined })) as Result;
@@ -61,6 +61,17 @@ export default function Casino() {
               <SelectContent>{users.map((u) => <SelectItem key={u.id} value={u.id}>{u.displayName} (🪙{u.coins ?? 0})</SelectItem>)}</SelectContent>
             </Select>
             <Button disabled={busy || !target} variant="destructive" onClick={() => play('steal')}>Steal</Button>
+          </div>
+          <Button className="mt-2" size="sm" variant="secondary" disabled={busy || !target} onClick={() => play('give')}>🎁 Give them {bet || 0} coins instead</Button>
+        </Card>
+        <Card title="🛒 Role Shop" desc="Buy a flex role that shows next to your name in chat.">
+          <div className="space-y-2">
+            {SHOP.map((s) => (
+              <div key={s.id} className="flex items-center justify-between rounded-lg border bg-secondary/40 px-3 py-2 text-sm">
+                <span>{s.name} <span className="text-muted-foreground">· 🪙 {s.price}</span></span>
+                <Button size="sm" disabled={busy || me?.shopRole === s.name || (me?.coins ?? 0) < s.price} onClick={() => play('buy', s.id)}>{me?.shopRole === s.name ? 'Owned' : 'Buy'}</Button>
+              </div>
+            ))}
           </div>
         </Card>
       </div>

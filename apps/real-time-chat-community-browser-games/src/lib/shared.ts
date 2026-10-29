@@ -13,5 +13,12 @@ export const rank = (role?: string) => {
   const i = ROLES.indexOf(role || 'Member');
   return i < 0 ? 0 : 5 - i;
 };
+export const SHOP = [
+  { id: 'sneakerhead', name: '👟 Sneakerhead', price: 500 },
+  { id: 'sharklord', name: '🦈 Shark Lord', price: 1500 },
+  { id: 'diamondfin', name: '💎 Diamond Fin', price: 4000 },
+  { id: 'brainrotking', name: '🧠 Brainrot King', price: 10000 },
+  { id: 'tralalegend', name: '🌊 Tralalegend', price: 25000 },
+];
 export const errMsg = (e: unknown) =>
   (e as { userFacingMessage?: string })?.userFacingMessage || (e as Error)?.message || 'Something went wrong';
