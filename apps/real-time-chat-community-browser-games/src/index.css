@@ -1,5 +1,4 @@
-
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@300..800&family=JetBrains+Mono:wght@400;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,69 +6,58 @@
 
 @layer base {
   :root {
-    /* Backfilled during migration to 2.0 */
     --font-serif: ui-serif;
 
     /* ============================================
        THEME SYSTEM VARIABLES - DO NOT REMOVE
-       These variables are required for the design system.
-       You may change their VALUES but must keep all variables.
        ============================================ */
-
-    /* Core colors */
-    --background: 0 0% 100%;
-    --foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 47.4% 11.2%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 100% 50%;
+    --background: 218 60% 7%;
+    --foreground: 210 40% 96%;
+    --muted: 218 40% 14%;
+    --muted-foreground: 215 22% 65%;
+    --popover: 218 52% 10%;
+    --popover-foreground: 210 40% 96%;
+    --border: 216 40% 18%;
+    --input: 216 40% 20%;
+    --card: 218 50% 10%;
+    --card-foreground: 210 40% 96%;
+    --primary: 199 95% 52%;
+    --primary-foreground: 218 60% 7%;
+    --secondary: 218 40% 16%;
+    --secondary-foreground: 210 40% 96%;
+    --accent: 210 70% 22%;
+    --accent-foreground: 199 95% 80%;
+    --destructive: 0 80% 58%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 215 20.2% 65.1%;
+    --ring: 199 95% 52%;
 
-    /* Border radius */
-    --radius: 0.5rem;
+    --radius: 0.8rem;
 
-    /* Chart colors */
-    --chart-1: 221 83% 53%;
+    --chart-1: 199 95% 52%;
     --chart-2: 212 95% 68%;
-    --chart-3: 216 92% 60%;
-    --chart-4: 210 98% 78%;
-    --chart-5: 212 97% 87%;
+    --chart-3: 46 95% 60%;
+    --chart-4: 160 70% 50%;
+    --chart-5: 330 80% 65%;
 
-    /* Sidebar */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 218 55% 8%;
+    --sidebar-foreground: 210 30% 85%;
+    --sidebar-primary: 199 95% 52%;
+    --sidebar-primary-foreground: 218 60% 7%;
+    --sidebar-accent: 218 40% 15%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 216 40% 16%;
+    --sidebar-ring: 199 95% 52%;
 
-    /* Font families */
-    --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
-    --font-mono: 'Courier New', monospace;
+    --font-sans: 'Outfit', 'Helvetica Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
 
-    /* Shadow configuration */
     --shadow-x: 0px;
-    --shadow-y: 1px;
-    --shadow-blur: 4px;
+    --shadow-y: 4px;
+    --shadow-blur: 14px;
     --shadow-spread: 0px;
-    --shadow-opacity: 0.2;
-    --shadow-color: #000000;
+    --shadow-opacity: 0.35;
+    --shadow-color: #01060f;
 
-    /* Computed shadows (derived from params above) */
     --shadow-2xs: var(--shadow-x) var(--shadow-y) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
     --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
     --shadow-sm: var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 1.5) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
@@ -78,12 +66,9 @@
     --shadow-xl: calc(var(--shadow-x) * 6) calc(var(--shadow-y) * 6) calc(var(--shadow-blur) * 7) calc(var(--shadow-spread) - 5px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
     --shadow-2xl: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(max(0px, var(--shadow-blur) * 9 - 8px)) calc(var(--shadow-spread) - 12px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 250%), transparent);
     --shadow: var(--shadow-md);
-
-    /* ============================================
-       END THEME SYSTEM VARIABLES
-       Custom CSS can be added below this line
-       ============================================ */
+    /* END THEME SYSTEM VARIABLES */
   }
+  .dark {}
 }
 
 @layer base {
@@ -92,5 +77,18 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 40%, hsl(205 90% 22% / 0.55), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, hsl(199 95% 40% / 0.18), transparent 70%);
+    background-attachment: fixed;
+    min-height: 100vh;
   }
+}
+
+.font-display { font-family: 'Lilita One', 'Outfit', sans-serif; letter-spacing: 0.01em; }
+/* "Removes" the black background of the shark image on dark-blue surfaces */
+.shark-cutout {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 75%);
 }

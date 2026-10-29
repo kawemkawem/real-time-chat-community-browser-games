@@ -1,3 +1,636 @@
 {
-  "tables": []
+  "tables": [
+    {
+      "id": "tpmyP7wh5vT",
+      "sdkName": "profiles",
+      "name": "Profiles",
+      "primaryFieldId": "f1DHnDHLPTj",
+      "fields": [
+        {
+          "id": "f1DHnDHLPTj",
+          "sdkName": "displayName",
+          "definition": {
+            "name": "Display Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f72VLxfRyvY",
+          "sdkName": "user",
+          "definition": {
+            "name": "User",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": true
+            }
+          }
+        },
+        {
+          "id": "fqccX5r3uo5",
+          "sdkName": "role",
+          "definition": {
+            "name": "Role",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "dpbV",
+                  "label": "Owner",
+                  "color": "purple"
+                },
+                {
+                  "value": "i73Z",
+                  "label": "Co-Owner",
+                  "color": "orange"
+                },
+                {
+                  "value": "cjbW",
+                  "label": "Admin",
+                  "color": "blue"
+                },
+                {
+                  "value": "6Z4Y",
+                  "label": "Mod",
+                  "color": "gray"
+                },
+                {
+                  "value": "6wVf",
+                  "label": "Temp Mod",
+                  "color": "red"
+                },
+                {
+                  "value": "dN17",
+                  "label": "Member",
+                  "color": "yellow"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbEno12fFeB",
+          "sdkName": "roleExpires",
+          "definition": {
+            "name": "Role Expires",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fgds2z7rfWj",
+          "sdkName": "avatarUrl",
+          "definition": {
+            "name": "Avatar Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxeRBPxqTm3",
+          "sdkName": "bannerUrl",
+          "definition": {
+            "name": "Banner Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3kP2HK3GCK",
+          "sdkName": "bio",
+          "definition": {
+            "name": "Bio",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5uMQo9Z9Mi",
+          "sdkName": "coins",
+          "definition": {
+            "name": "Coins",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fkJ6R7BXgDw",
+          "sdkName": "streak",
+          "definition": {
+            "name": "Streak",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f9YcAnsbeMf",
+          "sdkName": "lastDaily",
+          "definition": {
+            "name": "Last Daily",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fftZm65szzt",
+          "sdkName": "lastSeen",
+          "definition": {
+            "name": "Last Seen",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fdPq5nT6xCq",
+          "sdkName": "lastActive",
+          "definition": {
+            "name": "Last Active",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f9YfYtxUG1d",
+          "sdkName": "mutedUntil",
+          "definition": {
+            "name": "Muted Until",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f45JEKnbWdB",
+          "sdkName": "bannedUntil",
+          "definition": {
+            "name": "Banned Until",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f9qtcnYdAvm",
+          "sdkName": "banReason",
+          "definition": {
+            "name": "Ban Reason",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frYxyrfjpp2",
+          "sdkName": "lastSteal",
+          "definition": {
+            "name": "Last Steal",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fh6rUQFwFc1",
+          "sdkName": "blockedIds",
+          "definition": {
+            "name": "Blocked Ids",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fodKjoAeHxX",
+          "sdkName": "agreedTerms",
+          "definition": {
+            "name": "Agreed Terms",
+            "type": "checkbox",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1NmjFNGNpb",
+      "sdkName": "channels",
+      "name": "Channels",
+      "primaryFieldId": "fbRqcKhWzgF",
+      "fields": [
+        {
+          "id": "fbRqcKhWzgF",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxh2eQNFvmH",
+          "sdkName": "staffPostOnly",
+          "definition": {
+            "name": "Staff Post Only",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4L7fEqeqNf",
+          "sdkName": "staffViewOnly",
+          "definition": {
+            "name": "Staff View Only",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f86YKifybm1",
+          "sdkName": "locked",
+          "definition": {
+            "name": "Locked",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fo95Rzf85Dp",
+          "sdkName": "position",
+          "definition": {
+            "name": "Position",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trm2arPrtjk",
+      "sdkName": "messages",
+      "name": "Messages",
+      "primaryFieldId": "fkS1LPdQa8S",
+      "fields": [
+        {
+          "id": "fkS1LPdQa8S",
+          "sdkName": "content",
+          "definition": {
+            "name": "Content",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fedx818hXDN",
+          "sdkName": "channelId",
+          "definition": {
+            "name": "Channel Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fssErHn7Pkd",
+          "sdkName": "dmKey",
+          "definition": {
+            "name": "Dm Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvcCVP1PK4F",
+          "sdkName": "authorId",
+          "definition": {
+            "name": "Author Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fd8mwY7JXVe",
+          "sdkName": "imageUrl",
+          "definition": {
+            "name": "Image Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmap9CWKQXN",
+          "sdkName": "isBot",
+          "definition": {
+            "name": "Is Bot",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftE6UUJB3QE",
+          "sdkName": "pinned",
+          "definition": {
+            "name": "Pinned",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1MuDCtPEjX",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t9ff1y419r5",
+      "sdkName": "reports",
+      "name": "Reports",
+      "primaryFieldId": "fqePnBtWnMz",
+      "fields": [
+        {
+          "id": "fqePnBtWnMz",
+          "sdkName": "reason",
+          "definition": {
+            "name": "Reason",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdrWP315mMk",
+          "sdkName": "reporterId",
+          "definition": {
+            "name": "Reporter Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvjjVC5fhnu",
+          "sdkName": "targetId",
+          "definition": {
+            "name": "Target Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foB4xq88GFt",
+          "sdkName": "messageContent",
+          "definition": {
+            "name": "Message Content",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdHepMq1TrF",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "m86W",
+                  "label": "Open",
+                  "color": "purple"
+                },
+                {
+                  "value": "wsQm",
+                  "label": "Resolved",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fhvJK86gsWV",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbQBCJcs4gp",
+      "sdkName": "modApplications",
+      "name": "Mod Applications",
+      "primaryFieldId": "f5tD9y1G5D1",
+      "fields": [
+        {
+          "id": "f5tD9y1G5D1",
+          "sdkName": "answers",
+          "definition": {
+            "name": "Answers",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqFTh1SKCpp",
+          "sdkName": "applicantId",
+          "definition": {
+            "name": "Applicant Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8rR6Ksia9F",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "rXyQ",
+                  "label": "Pending",
+                  "color": "purple"
+                },
+                {
+                  "value": "5yGU",
+                  "label": "Accepted",
+                  "color": "orange"
+                },
+                {
+                  "value": "oaJ3",
+                  "label": "Denied",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f7rwoSpguMa",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbrCdfCF48D",
+      "sdkName": "notifications",
+      "name": "Notifications",
+      "primaryFieldId": "f9qZZ9u9eiE",
+      "fields": [
+        {
+          "id": "f9qZZ9u9eiE",
+          "sdkName": "text",
+          "definition": {
+            "name": "Text",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjs7FLx26zT",
+          "sdkName": "userId",
+          "definition": {
+            "name": "User Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvE9qzCBQpy",
+          "sdkName": "read",
+          "definition": {
+            "name": "Read",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvo3qKpGDps",
+          "sdkName": "link",
+          "definition": {
+            "name": "Link",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftmyipHZZCJ",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6TWWmvLXYu",
+      "sdkName": "aiChats",
+      "name": "Ai Chats",
+      "primaryFieldId": "fgYVb8T3c9s",
+      "fields": [
+        {
+          "id": "fgYVb8T3c9s",
+          "sdkName": "prompt",
+          "definition": {
+            "name": "Prompt",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fx2uLwLzPgi",
+          "sdkName": "response",
+          "definition": {
+            "name": "Response",
+            "type": "long_text",
+            "template": {},
+            "aiGeneration": {
+              "enabled": true,
+              "runWhen": "on_create",
+              "promptTemplate": "You are Tralalero Tralala, the chaotic Italian brainrot shark wearing blue Nike sneakers. Reply in a fun, short, friendly way (under 120 words) to this conversation. Latest user message is at the end:\n\n{Prompt}"
+            }
+          }
+        },
+        {
+          "id": "f1GFYzB6Ciu",
+          "sdkName": "userId",
+          "definition": {
+            "name": "User Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
+    }
+  ]
 }
