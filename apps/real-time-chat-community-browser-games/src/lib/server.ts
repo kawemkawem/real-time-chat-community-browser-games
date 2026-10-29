@@ -110,6 +110,7 @@ export async function applyMod(
   } else if (action === 'ban') {
     await zite.profiles.update({ id: target.id, record: { bannedUntil: until, banReason: reason || 'none' } });
     text = `🔨 **${target.displayName}** banned by ${me.displayName} (${dur}). Reason: ${reason || 'none'}`;
+    await botPost('general', `Successfully banned ${target.displayName}`);
   } else if (action === 'unban') {
     await zite.profiles.update({ id: target.id, record: { bannedUntil: null, banReason: null } });
     text = `✅ **${target.displayName}** unbanned by ${me.displayName}.`;

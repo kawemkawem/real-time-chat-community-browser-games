@@ -6,10 +6,22 @@ import {
 } from '../lib/server';
 import * as G from '../lib/casinoGames';
 
-const HELP = `**Commands** — Coins: /balance, /daily, /give @user <amount>, /shop, /buy <item>, /steal @user. **#casino only:** /coinflip <bet> <heads|tails>, /blackjack <bet> then /hit or /stand, /tower <bet> then /climb <1-3> or /cashout, /dice <bet> <1-6>, /roulette <bet> <red|black|green>. Staff: /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
+const HELP = `**Commands** — Coins: /balance, /daily, /status <message>, /give @user <amount>, /shop, /buy <item>, /steal @user. **#casino only:** /coinflip <bet> <heads|tails>, /blackjack <bet> then /hit or /stand, /tower <bet> then /climb <1-3> or /cashout, /dice <bet> <1-6>, /roulette <bet> <red|black|green>. Staff: /ban @user [minutes] [reason], /mute @user [minutes] [reason], /kick @user [reason], /unban @user, /unmute @user, /lock, /unlock, /announce <text>, /clear [count]`;
 
 async function bot(channelId: string | undefined, dmKey: string | undefined, content: string) {
   await zite.messages.create({ record: { content, channelId: channelId || null, dmKey: dmKey || null, isBot: true, authorId: 'bot' } });
+}
+
+const FALLBACK = ['Tralalero tralala! 🦈👟', 'Sì sì, I hear you amico! 🌊', 'Running on my Nikes, be right back 👟💨', 'Brainrot level: maximum 🧠'];
+
+async function botReply(name: string, content: string, channelId: string) {
+  const rec = await zite.aiChats.create({ record: { prompt: `You are TralaBot, the chat bot in #general. ${name} pinged you. User: ${content.slice(0, 800)}`, userId: null } });
+  for (let i = 0; i < 12; i++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const r = await zite.aiChats.findOne({ id: rec.id });
+    if (r?.response) return bot(channelId, undefined, `@${name} ${r.response}`);
+  }
+  await bot(channelId, undefined, `@${name} ${FALLBACK[Math.floor(Math.random() * FALLBACK.length)]}`);
 }
 
 async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: string, channelName = '') {
@@ -39,6 +51,11 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
     case '/dice': casinoOnly(); return reply(await G.dice(me, Number(args[0]), Number(args[1])));
     case '/roulette': casinoOnly(); return reply(await G.roulette(me, Number(args[0]), args[1] || ''));
     case '/give': return reply(await G.give(me, await target(), Number(args[1])));
+    case '/status': {
+      const status = args.join(' ').slice(0, 80);
+      await zite.profiles.update({ id: me.id, record: { status: status || null } });
+      return reply(status ? `✨ ${me.displayName} set their status: "${status}"` : `✨ ${me.displayName} cleared their status.`);
+    }
     case '/shop': return reply(G.shopText());
     case '/buy': return reply(await G.buy(me, args[0] || ''));
     case '/steal': return reply(await steal(me, await target()));
@@ -134,6 +151,9 @@ export default createEndpoint({
       if (channelName === 'announcements') {
         const { records } = await zite.profiles.findAll({ limit: 2000, fields: ['id'] });
         await notify(records.filter((r) => r.id !== me.id).map((r) => r.id), `📢 New announcement from ${me.displayName}`, `/chat?channel=${input.channelId}`);
+      }
+      if (channelName === 'general' && mentions.some((m) => ['tralabot', 'bot', 'tralalero'].includes(m))) {
+        await botReply(me.displayName || 'someone', content, input.channelId!);
       }
     }
     return { ok: true };

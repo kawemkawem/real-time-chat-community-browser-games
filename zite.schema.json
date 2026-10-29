@@ -259,6 +259,15 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "f1zG8mkDNx7",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },

@@ -115,6 +115,7 @@ export type ProfilesRecordType = {
   agreedTerms?: boolean;
   gameState?: string;
   shopRole?: string;
+  status?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -139,6 +140,7 @@ export type ProfilesRecordInput = {
   agreedTerms: string | boolean | null;
   gameState: string | null;
   shopRole: string | null;
+  status: string | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */
