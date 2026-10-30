@@ -7,11 +7,13 @@ import type { default as _ApplicationsEp } from '../src/api/applications';
 import type { default as _CasinoEp } from '../src/api/casino';
 import type { default as _ChannelAdminEp } from '../src/api/channelAdmin';
 import type { default as _GetProfileEp } from '../src/api/getProfile';
+import type { default as _GroupsEp } from '../src/api/groups';
 import type { default as _MarkNotificationsEp } from '../src/api/markNotifications';
 import type { default as _MessageActionEp } from '../src/api/messageAction';
 import type { default as _ModActionEp } from '../src/api/modAction';
 import type { default as _PollEp } from '../src/api/poll';
 import type { default as _ReportsEp } from '../src/api/reports';
+import type { default as _RewardsEp } from '../src/api/rewards';
 import type { default as _SendMessageEp } from '../src/api/sendMessage';
 import type { default as _UpdateProfileEp } from '../src/api/updateProfile';
 
@@ -40,6 +42,11 @@ export type GetProfileInputType = NonNullable<_GetProfileCfg['inputSchema']> ext
 export type GetProfileOutputType = Awaited<ReturnType<_GetProfileCfg['execute']>>;
 export const getProfile = createCaller<GetProfileInputType, GetProfileOutputType>('getProfile');
 
+type _GroupsCfg = typeof _GroupsEp;
+export type GroupsInputType = NonNullable<_GroupsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GroupsCfg['execute']>[0]['input'];
+export type GroupsOutputType = Awaited<ReturnType<_GroupsCfg['execute']>>;
+export const groups = createCaller<GroupsInputType, GroupsOutputType>('groups');
+
 type _MarkNotificationsCfg = typeof _MarkNotificationsEp;
 export type MarkNotificationsInputType = NonNullable<_MarkNotificationsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_MarkNotificationsCfg['execute']>[0]['input'];
 export type MarkNotificationsOutputType = Awaited<ReturnType<_MarkNotificationsCfg['execute']>>;
@@ -65,6 +72,11 @@ export type ReportsInputType = NonNullable<_ReportsCfg['inputSchema']> extends {
 export type ReportsOutputType = Awaited<ReturnType<_ReportsCfg['execute']>>;
 export const reports = createCaller<ReportsInputType, ReportsOutputType>('reports');
 
+type _RewardsCfg = typeof _RewardsEp;
+export type RewardsInputType = NonNullable<_RewardsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RewardsCfg['execute']>[0]['input'];
+export type RewardsOutputType = Awaited<ReturnType<_RewardsCfg['execute']>>;
+export const rewards = createCaller<RewardsInputType, RewardsOutputType>('rewards');
+
 type _SendMessageCfg = typeof _SendMessageEp;
 export type SendMessageInputType = NonNullable<_SendMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendMessageCfg['execute']>[0]['input'];
 export type SendMessageOutputType = Awaited<ReturnType<_SendMessageCfg['execute']>>;
@@ -82,11 +94,13 @@ export const api = {
   casino,
   channelAdmin,
   getProfile,
+  groups,
   markNotifications,
   messageAction,
   modAction,
   poll,
   reports,
+  rewards,
   sendMessage,
   updateProfile,
 };

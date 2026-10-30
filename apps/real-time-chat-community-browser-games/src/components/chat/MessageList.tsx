@@ -19,8 +19,8 @@ function renderText(t: string): ReactNode[] {
   );
 }
 
-export default function MessageList({ data, profiles, onUser, refresh, isDm, onReply }: {
-  data: ChatData; profiles: Map<string, ProfileLite>; onUser: (id: string) => void; refresh: () => void; isDm: boolean; onReply: (m: Msg) => void;
+export default function MessageList({ data, profiles, onUser, refresh, isDm, onReply, onLoadOlder }: {
+  data: ChatData; profiles: Map<string, ProfileLite>; onUser: (id: string) => void; refresh: () => void; isDm: boolean; onReply: (m: Msg) => void; onLoadOlder?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [report, setReport] = useState<Msg | null>(null);
@@ -29,7 +29,7 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm, onR
     const el = ref.current;
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 300) el.scrollTop = el.scrollHeight;
   }, [lastId]);
-  useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [data.messages[0]?.channelId, data.messages[0]?.dmKey]);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [data.messages[0]?.channelId, data.messages[0]?.dmKey, data.messages[0]?.groupId]);
 
   const staff = rank(data.me.role) >= 1;
   const pinned = data.messages.filter((m) => m.pinned);
@@ -49,6 +49,7 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm, onR
         </div>
       )}
       <div ref={ref} className="flex-1 overflow-y-auto px-2 py-4 sm:px-4">
+        {data.hasMore && onLoadOlder && <div className="mb-2 text-center"><button onClick={onLoadOlder} className="rounded-full border px-3 py-1 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground">Load older messages</button></div>}
         {visible.length === 0 && <p className="mt-20 text-center text-sm text-muted-foreground">No messages yet. Say tralalero 🦈</p>}
         {visible.map((m, i) => {
           const bot = m.isBot;

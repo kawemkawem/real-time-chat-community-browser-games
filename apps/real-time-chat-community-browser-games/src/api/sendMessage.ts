@@ -15,8 +15,8 @@ async function bot(channelId: string | undefined, dmKey: string | undefined, con
 
 const FALLBACK = ['Tralalero tralala! 🦈👟', 'Sì sì, I hear you amico! 🌊', 'Running on my Nikes, be right back 👟💨', 'Brainrot level: maximum 🧠'];
 
-async function botReply(name: string, content: string, channelId: string, replyToId: string, channelName: string) {
-  const post = (text: string) => zite.messages.create({ record: { content: `@${name} ${text}`, channelId, isBot: true, authorId: 'bot', replyToId } });
+async function botReply(name: string, content: string, where: { channelId?: string; groupId?: string }, replyToId: string, channelName: string) {
+  const post = (text: string) => zite.messages.create({ record: { content: `@${name} ${text}`, channelId: where.channelId || null, groupId: where.groupId || null, isBot: true, authorId: 'bot', replyToId } });
   const rec = await zite.aiChats.create({ record: { prompt: `You are TBot, the friendly robot chat bot in #${channelName}. ${name} pinged you. Reply briefly. User: ${content.slice(0, 800)}`, userId: null } });
   for (let i = 0; i < 12; i++) {
     await new Promise((r) => setTimeout(r, 1500));
@@ -105,6 +105,7 @@ export default createEndpoint({
   inputSchema: z.object({
     channelId: z.string().optional(),
     dmWith: z.string().optional(),
+    groupId: z.string().optional(),
     content: z.string().max(2000),
     imageUrl: z.string().optional(),
     replyToId: z.string().optional(),
@@ -119,7 +120,16 @@ export default createEndpoint({
 
     let dmKey: string | undefined;
     let channelName = '';
-    if (input.dmWith) {
+    let groupId: string | undefined;
+    let groupMembers: string[] = [];
+    if (input.groupId) {
+      const g = await zite.groupChats.findOne({ id: input.groupId });
+      groupMembers = (g?.memberIds || '').split(',').filter(Boolean);
+      if (!g || !groupMembers.includes(me.id)) fail('Group not found.');
+      groupId = g!.id;
+      channelName = g!.name || 'group';
+      if (content.startsWith('/')) fail('Commands only work in channels.');
+    } else if (input.dmWith) {
       const other = await zite.profiles.findOne({ id: input.dmWith });
       if (!other) fail('User not found.');
       const blocked = (me.blockedIds || '').split(',').includes(other!.id) || (other!.blockedIds || '').split(',').includes(me.id);
@@ -142,10 +152,20 @@ export default createEndpoint({
     }
 
     const created = await zite.messages.create({
-      record: { content, channelId: dmKey ? null : input.channelId!, dmKey: dmKey || null, authorId: me.id, imageUrl: input.imageUrl || null, isBot: false, pinned: false, replyToId: input.replyToId || null },
+      record: { content, channelId: dmKey || groupId ? null : input.channelId!, dmKey: dmKey || null, groupId: groupId || null, authorId: me.id, imageUrl: input.imageUrl || null, isBot: false, pinned: false, replyToId: input.replyToId || null },
     });
 
-    if (dmKey) {
+    if (groupId) {
+      const others = groupMembers.filter((x) => x !== me.id);
+      const mentions = [...content.matchAll(/@(\w+)/g)].map((m) => m[1].toLowerCase());
+      if (mentions.length && others.length) {
+        const { records: all } = await zite.profiles.findAll({ limit: 2000, fields: ['id', 'displayName'] });
+        const records = all.filter((p) => others.includes(p.id));
+        const ids = records.filter((p) => mentions.includes((p.displayName || '').toLowerCase())).map((p) => p.id);
+        if (ids.length) await notify(ids, `📣 Mention · ${me.displayName} in ${channelName}: "${content.slice(0, 120)}"`, `/chat?group=${groupId}`);
+      }
+      if (mentions.includes('tbot')) await botReply(me.displayName || 'someone', content, { groupId }, created.id, channelName);
+    } else if (dmKey) {
       await notify([input.dmWith!], `💬 DM from ${me.displayName}: ${content.slice(0, 60) || '[image]'}`, `/chat?dm=${me.id}`);
     } else {
       const mentions = [...content.matchAll(/@(\w+)/g)].map((m) => m[1].toLowerCase());
@@ -168,7 +188,7 @@ export default createEndpoint({
         await notify(records.filter((r) => r.id !== me.id).map((r) => r.id), `📢 New announcement from ${me.displayName}`, `/chat?channel=${input.channelId}`);
       }
       if (mentions.includes('tbot')) {
-        await botReply(me.displayName || 'someone', content, input.channelId!, created.id, channelName);
+        await botReply(me.displayName || 'someone', content, { channelId: input.channelId! }, created.id, channelName);
       }
     }
     return { ok: true };

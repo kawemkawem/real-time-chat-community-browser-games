@@ -111,6 +111,12 @@ export async function applyMod(
     await zite.profiles.update({ id: target.id, record: { bannedUntil: until, banReason: reason || 'none' } });
     text = `🔨 **${target.displayName}** banned by ${me.displayName} (${dur}). Reason: ${reason || 'none'}`;
     await botPost('general', `Successfully banned ${target.displayName}`);
+    const { records: groups } = await zite.groupChats.findAll({ filters: { memberIds: { contains: target.id } }, limit: 200 });
+    for (const g of groups) {
+      const ids = (g.memberIds || '').split(',').filter((x) => x && x !== target.id);
+      if (!ids.length) { await zite.groupChats.delete({ id: g.id }); continue; }
+      await zite.groupChats.update({ id: g.id, record: { memberIds: ids.join(','), ownerId: g.ownerId === target.id ? ids[0] : g.ownerId || ids[0] } });
+    }
   } else if (action === 'unban') {
     await zite.profiles.update({ id: target.id, record: { bannedUntil: null, banReason: null } });
     text = `✅ **${target.displayName}** unbanned by ${me.displayName}.`;
@@ -140,16 +146,35 @@ export async function setRole(me: Profile, target: Profile, role: string, minute
 }
 
 // ---- Coins ----
-const today = () => new Date().toISOString().slice(0, 10);
-const yesterday = () => new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+// Days roll over at midnight Eastern Time
+export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+export const yesterday = () => new Date(Date.parse(`${today()}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+const roll = () => 25 + Math.floor(Math.random() * 11);
+
+/** Returns profile fields to update for today's visit (empty if already counted). */
+export function visitPatch(me: Profile): Record<string, string | number> {
+  const t = today();
+  if (me.lastVisitDay === t) return {};
+  const streak = me.lastVisitDay === yesterday() ? (me.streak || 0) + 1 : 1;
+  return { lastVisitDay: t, streak };
+}
 
 export async function claimDaily(me: Profile) {
-  if (me.lastDaily === today()) fail(`Already claimed today! Streak: ${me.streak || 0} 🔥`);
-  const streak = me.lastDaily === yesterday() ? (me.streak || 0) + 1 : 1;
-  const reward = Math.min(50 + (streak - 1) * 15, 400);
-  const coins = (me.coins || 0) + reward;
-  await zite.profiles.update({ id: me.id, record: { streak, lastDaily: today(), coins } });
-  return { reward, streak, coins, text: `🎁 ${me.displayName} claimed **${reward}** coins! Streak: ${streak} 🔥 (balance ${coins})` };
+  if (me.lastDaily === today()) fail(`Already claimed today! Come back tomorrow. Streak: ${me.streak || 0} 🔥`);
+  const fresh = (await zite.profiles.findOne({ id: me.id }))!;
+  const reward = roll();
+  const coins = (fresh.coins || 0) + reward;
+  await zite.profiles.update({ id: me.id, record: { lastDaily: today(), coins, ...visitPatch(fresh) } });
+  return { reward, streak: fresh.streak || 1, coins, text: `🎁 ${me.displayName} claimed **${reward}** coins! (balance ${coins})` };
+}
+
+export async function spinDaily(me: Profile) {
+  if (me.lastSpin === today()) fail('You already spun today! Come back tomorrow.');
+  const fresh = (await zite.profiles.findOne({ id: me.id }))!;
+  const reward = roll();
+  const coins = (fresh.coins || 0) + reward;
+  await zite.profiles.update({ id: me.id, record: { lastSpin: today(), coins } });
+  return { reward, coins };
 }
 
 const STEAL_COOLDOWN_MIN = 30;

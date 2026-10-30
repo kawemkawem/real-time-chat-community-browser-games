@@ -120,6 +120,8 @@ export type ProfilesRecordType = {
   decoration?: string;
   profileColor?: string;
   specialRole?: string;
+  lastVisitDay?: string;
+  lastSpin?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -149,6 +151,8 @@ export type ProfilesRecordInput = {
   decoration: string | null;
   profileColor: string | null;
   specialRole: string | null;
+  lastVisitDay: string | null;
+  lastSpin: string | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */
@@ -186,6 +190,7 @@ export type MessagesRecordType = {
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
   replyToId?: string;
+  groupId?: string;
 };
 
 /** What you may write when creating or updating a record in the "Messages" table. */
@@ -198,6 +203,7 @@ export type MessagesRecordInput = {
   isBot: string | boolean | null;
   pinned: string | boolean | null;
   replyToId: string | null;
+  groupId: string | null;
 };
 
 /** A record in the "Reports" table, as it is read back. */
@@ -296,6 +302,26 @@ export type TriviaRecordInput = {
   active: string | boolean | null;
 };
 
+/** A record in the "Group Chats" table, as it is read back. */
+export type GroupChatsRecordType = {
+  id: string;
+  /** Primary field. "Name" */
+  name?: string;
+  imageUrl?: string;
+  ownerId?: string;
+  memberIds?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Group Chats" table. */
+export type GroupChatsRecordInput = {
+  name: string | null;
+  imageUrl: string | null;
+  ownerId: string | null;
+  memberIds: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -314,6 +340,7 @@ export const zite = {
   notifications: createTableClient<NotificationsRecordType, NotificationsRecordInput>('Notifications'), // "Notifications"
   aiChats: createTableClient<AiChatsRecordType, AiChatsRecordInput>('AiChats'), // "Ai Chats"
   trivia: createTableClient<TriviaRecordType, TriviaRecordInput>('Trivia'), // "Trivia"
+  groupChats: createTableClient<GroupChatsRecordType, GroupChatsRecordInput>('GroupChats'), // "Group Chats"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

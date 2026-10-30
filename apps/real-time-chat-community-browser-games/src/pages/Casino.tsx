@@ -38,7 +38,7 @@ export default function Casino() {
       </div>
       <div className="mt-6 flex items-center gap-3"><span className="text-sm">Bet</span><Input type="number" min={1} value={bet} onChange={(e) => setBet(e.target.value)} className="w-32" /></div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <Card title="🎁 Daily reward" desc="Log in every day — the bonus grows with your streak.">
+        <Card title="🎁 Daily reward" desc="25–35 coins once a day. Spin the wheel from 🔥 in chat for more.">
           <Button disabled={busy} onClick={() => play('daily')}>Claim daily</Button>
         </Card>
         <Card title="🪙 Coinflip" desc="Double or nothing.">

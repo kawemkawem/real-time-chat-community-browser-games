@@ -12,14 +12,18 @@ import { cn } from '@project/components/lib/utils';
 import type { ChatData, ProfileLite } from '../../pages/Chat';
 import { errMsg, rank } from '../../lib/shared';
 import { UserAvatar, RoleBadge } from './UserBits';
+import MemberPicker from './MemberPicker';
+import { CreateGroupDialog, GroupIcon, type Group } from './GroupDialogs';
 
 type Props = {
-  data: ChatData; channelId?: string; dmWith?: string; profiles: Map<string, ProfileLite>;
-  go: (p: { channel?: string; dm?: string }) => void; refresh: () => void;
+  data: ChatData; channelId?: string; dmWith?: string; groupId?: string; profiles: Map<string, ProfileLite>;
+  go: (p: { channel?: string; dm?: string; group?: string }) => void; refresh: () => void;
 };
 
-export default function ChannelSidebar({ data, channelId, dmWith, profiles, go, refresh }: Props) {
+export default function ChannelSidebar({ data, channelId, dmWith, groupId, profiles, go, refresh }: Props) {
   const staff = rank(data.me.role) >= 1;
+  const [newDm, setNewDm] = useState(false);
+  const [newGroup, setNewGroup] = useState(false);
   const [edit, setEdit] = useState<{ mode: 'create' | 'rename'; id?: string; name: string; staffOnly: boolean } | null>(null);
 
   const act = async (fn: () => Promise<unknown>) => {
@@ -39,7 +43,7 @@ export default function ChannelSidebar({ data, channelId, dmWith, profiles, go, 
             {staff && <button onClick={() => setEdit({ mode: 'create', name: '', staffOnly: false })}><Plus className="h-3.5 w-3.5" /></button>}
           </div>
           {data.channels.map((c) => (
-            <div key={c.id} className={cn('group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm', c.id === channelId && !dmWith ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground')}>
+            <div key={c.id} className={cn('group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm', c.id === channelId && !dmWith && !groupId ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground')}>
               <button className="flex min-w-0 flex-1 items-center gap-1.5" onClick={() => go({ channel: c.id })}>
                 {c.name === 'announcements' ? <Megaphone className="h-4 w-4" /> : c.staffViewOnly ? <Shield className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
                 <span className="truncate">{c.name}</span>
@@ -56,20 +60,48 @@ export default function ChannelSidebar({ data, channelId, dmWith, profiles, go, 
           ))}
         </div>
         <div>
-          <div className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Direct messages</div>
-          {data.dmPartners.length === 0 && <p className="px-2 text-xs text-muted-foreground">Click someone in the online list to DM them.</p>}
-          {data.dmPartners.map((id) => {
-            const p = profiles.get(id);
-            if (!p) return null;
+          <div className="mb-1 flex items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Group chats
+            <button title="New group" onClick={() => setNewGroup(true)}><Plus className="h-3.5 w-3.5" /></button>
+          </div>
+          {(data.groups as Group[]).length === 0 && <p className="px-2 text-xs text-muted-foreground">Create a private group with friends.</p>}
+          {(data.groups as Group[]).map((g) => (
+            <button key={g.id} onClick={() => go({ group: g.id })} className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm', groupId === g.id ? 'bg-accent text-accent-foreground' : 'hover:bg-secondary')}>
+              <GroupIcon g={g} />
+              <span className="truncate">{g.name}</span>
+              <span className="ml-auto text-xs text-muted-foreground">{g.members.length}</span>
+            </button>
+          ))}
+        </div>
+        <div>
+          <div className="mb-1 flex items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Direct messages
+            <button title="New message" onClick={() => setNewDm(true)}><Plus className="h-3.5 w-3.5" /></button>
+          </div>
+          {data.dms.length === 0 && <p className="px-2 text-xs text-muted-foreground">Press + to message someone.</p>}
+          {(data.dms as { id: string; last: string; mine: boolean; unread: boolean }[]).map((d) => {
+            const p = profiles.get(d.id);
+            if (!p || data.blocked.includes(d.id)) return null;
             return (
-              <button key={id} onClick={() => go({ dm: id })} className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm', dmWith === id ? 'bg-accent' : 'hover:bg-secondary')}>
+              <button key={d.id} onClick={() => go({ dm: d.id })} className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm', dmWith === d.id ? 'bg-accent' : 'hover:bg-secondary')}>
                 <UserAvatar url={p.avatarUrl} name={p.displayName} className="h-6 w-6 text-xs" />
-                <span className="truncate">{p.displayName}</span>
+                <div className="min-w-0 flex-1">
+                  <div className={cn('truncate', d.unread && 'font-semibold')}>{p.displayName}</div>
+                  <div className="truncate text-xs text-muted-foreground">{d.mine ? 'You: ' : ''}{d.last}</div>
+                </div>
+                {d.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
               </button>
             );
           })}
         </div>
       </div>
+      <Dialog open={newDm} onOpenChange={setNewDm}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>New message</DialogTitle></DialogHeader>
+          <MemberPicker people={(data.profiles as ProfileLite[]).filter((p) => p.id !== data.me.id && !data.blocked.includes(p.id))} onPick={(id) => { setNewDm(false); go({ dm: id }); }} />
+        </DialogContent>
+      </Dialog>
+      <CreateGroupDialog data={data} open={newGroup} onClose={() => setNewGroup(false)} onCreated={(id) => { setNewGroup(false); refresh(); go({ group: id }); }} />
       <Link to="/settings" className="flex items-center gap-2 border-t p-3 hover:bg-secondary">
         <UserAvatar url={data.me.avatarUrl} name={data.me.displayName} />
         <div className="min-w-0">

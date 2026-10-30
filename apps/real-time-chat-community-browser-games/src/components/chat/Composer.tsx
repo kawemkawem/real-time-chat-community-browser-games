@@ -5,8 +5,8 @@ import { sendMessage } from 'zitejs/api';
 import { toast } from 'sonner';
 import { errMsg } from '../../lib/shared';
 
-export default function Composer({ channelId, dmWith, placeholder, refresh, replyTo, clearReply }: {
-  channelId?: string; dmWith?: string; placeholder: string; refresh: () => void;
+export default function Composer({ channelId, dmWith, groupId, placeholder, refresh, replyTo, clearReply }: {
+  channelId?: string; dmWith?: string; groupId?: string; placeholder: string; refresh: () => void;
   replyTo: { id: string; name: string; text: string } | null; clearReply: () => void;
 }) {
   const [text, setText] = useState('');
@@ -21,7 +21,7 @@ export default function Composer({ channelId, dmWith, placeholder, refresh, repl
     const content = text;
     setText('');
     try {
-      await sendMessage({ channelId, dmWith, content, imageUrl: image || undefined, replyToId: replyTo?.id });
+      await sendMessage({ channelId: groupId ? undefined : channelId, dmWith, groupId, content, imageUrl: image || undefined, replyToId: replyTo?.id });
       setImage(null);
       clearReply();
       refresh();

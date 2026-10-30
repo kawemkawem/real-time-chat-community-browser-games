@@ -304,6 +304,24 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "fnHXW5WEhLr",
+          "sdkName": "lastVisitDay",
+          "definition": {
+            "name": "Last Visit Day",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmpszdsPA4r",
+          "sdkName": "lastSpin",
+          "definition": {
+            "name": "Last Spin",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -451,6 +469,15 @@
           "sdkName": "replyToId",
           "definition": {
             "name": "Reply To Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fd3r7yakin3",
+          "sdkName": "groupId",
+          "definition": {
+            "name": "Group Id",
             "type": "single_line_text",
             "template": {}
           }
@@ -748,6 +775,64 @@
         },
         {
           "id": "f9Tf3Dsf72H",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6YKhJfBRFQ",
+      "sdkName": "groupChats",
+      "name": "Group Chats",
+      "primaryFieldId": "fwpaVAGHbvc",
+      "fields": [
+        {
+          "id": "fwpaVAGHbvc",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbNE3MvV36B",
+          "sdkName": "imageUrl",
+          "definition": {
+            "name": "Image Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7e6dByg9ve",
+          "sdkName": "ownerId",
+          "definition": {
+            "name": "Owner Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8KBCJ4bvyn",
+          "sdkName": "memberIds",
+          "definition": {
+            "name": "Member Ids",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftLBGZ5xkvt",
           "sdkName": "created",
           "definition": {
             "name": "Created",
