@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
-import { Pin, PinOff, Trash2, Flag, Bot, Reply } from 'lucide-react';
+import { Pin, PinOff, Trash2, Flag, Bot, Reply, Clock, AlertCircle } from 'lucide-react';
 import { messageAction } from 'zitejs/api';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
@@ -19,8 +19,9 @@ function renderText(t: string): ReactNode[] {
   );
 }
 
-export default function MessageList({ data, profiles, onUser, refresh, isDm, onReply, onLoadOlder }: {
+export default function MessageList({ data, profiles, onUser, refresh, isDm, onReply, onLoadOlder, pending = {}, onRetry, onDiscard }: {
   data: ChatData; profiles: Map<string, ProfileLite>; onUser: (id: string) => void; refresh: () => void; isDm: boolean; onReply: (m: Msg) => void; onLoadOlder?: () => void;
+  pending?: Record<string, 'sending' | 'failed'>; onRetry?: (id: string) => void; onDiscard?: (id: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [report, setReport] = useState<Msg | null>(null);
@@ -57,8 +58,9 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm, onR
           const prev = visible[i - 1];
           const grouped = prev && prev.authorId === m.authorId && !bot && m.created && prev.created && new Date(m.created).getTime() - new Date(prev.created).getTime() < 5 * 60000;
           const mine = m.authorId === data.me.id;
+          const status = pending[m.id];
           return (
-            <div key={m.id} className={cn('group relative flex gap-3 rounded-lg px-2 hover:bg-secondary/40', grouped ? 'py-0.5' : 'mt-3 py-1', m.pinned && 'bg-primary/5')}>
+            <div key={m.id} className={cn('group relative flex gap-3 rounded-lg px-2 hover:bg-secondary/40', grouped ? 'py-0.5' : 'mt-3 py-1', m.pinned && 'bg-primary/5', status === 'sending' && 'opacity-60')}>
               <div className="w-9 shrink-0">
                 {!grouped && (bot
                   ? <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-lg text-primary-foreground" aria-label="TBot">🤖</div>
@@ -77,13 +79,23 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm, onR
                 )}
                 {m.content && <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{renderText(m.content)}</p>}
                 {m.imageUrl && <a href={m.imageUrl} target="_blank" rel="noreferrer"><img src={m.imageUrl} alt="" className="mt-1 max-h-72 max-w-full rounded-lg border" /></a>}
+                {status === 'sending' && <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" />Sending…</span>}
+                {status === 'failed' && (
+                  <div className="mt-0.5 flex items-center gap-2 text-xs text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5" />Couldn't send ·
+                    <button className="underline" onClick={() => onRetry?.(m.id)}>Retry</button>·
+                    <button className="underline" onClick={() => onDiscard?.(m.id)}>Delete</button>
+                  </div>
+                )}
               </div>
+              {!status && (
               <div className="absolute -top-3 right-2 hidden gap-1 rounded-lg border bg-popover p-1 shadow group-hover:flex">
                 {(staff || isDm) && <IconBtn title={m.pinned ? 'Unpin' : 'Pin'} onClick={() => act(m.id, m.pinned ? 'unpin' : 'pin')}>{m.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</IconBtn>}
                 <IconBtn title="Reply" onClick={() => onReply(m)}><Reply className="h-3.5 w-3.5" /></IconBtn>
                 {!mine && !bot && <IconBtn title="Report" onClick={() => setReport(m)}><Flag className="h-3.5 w-3.5" /></IconBtn>}
                 {(mine || staff) && <IconBtn title="Delete" onClick={() => act(m.id, 'delete')}><Trash2 className="h-3.5 w-3.5 text-destructive" /></IconBtn>}
               </div>
+              )}
             </div>
           );
         })}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { poll, type PollOutputType } from 'zitejs/api';
+import { poll, sendMessage, type PollOutputType } from 'zitejs/api';
 import { toast } from 'sonner';
 import { Menu, Users } from 'lucide-react';
 import { Sheet, SheetContent } from '@project/components/ui/sheet';
@@ -12,6 +12,8 @@ import UserDialog from '../components/chat/UserDialog';
 import StreakPanel from '../components/chat/StreakPanel';
 import { GroupIcon, GroupSettingsDialog, type Group } from '../components/chat/GroupDialogs';
 import { errMsg } from '../lib/shared';
+import { useLiveMessages } from '../hooks/useLiveMessages';
+import { isConfirmed, mergeLive, mergePoll, pendingToMsg, type Msg, type Pending } from '../lib/liveChat';
 
 export type ChatData = PollOutputType;
 export type ProfileLite = ChatData['profiles'][number];
@@ -23,12 +25,16 @@ export default function Chat() {
   const [historyLimit, setHistoryLimit] = useState(100);
   const [groupOpen, setGroupOpen] = useState(false);
   const [data, setData] = useState<ChatData | null>(null);
+  const [cache, setCache] = useState<Record<string, Msg[]>>({});
+  const [pending, setPending] = useState<Pending[]>([]);
   const [viewUser, setViewUser] = useState<string | null>(null);
-  const [replyTo, setReplyTo] = useState<ChatData['messages'][number] | null>(null);
+  const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [usersOpen, setUsersOpen] = useState(false);
   const active = useRef(true);
   const channelId = params.get('channel') || (!dmWith && !groupId ? data?.channels[0]?.id : undefined);
+  const key = dmWith ? `dm:${dmWith}` : groupId ? `group:${groupId}` : channelId ? `channel:${channelId}` : '';
+  const target = useMemo(() => ({ channelId: dmWith || groupId ? undefined : channelId, dmWith, groupId }), [channelId, dmWith, groupId]);
 
   useEffect(() => {
     const mark = () => { active.current = true; };
@@ -38,22 +44,31 @@ export default function Chat() {
   }, []);
 
   const refresh = useCallback(async () => {
+    const reqKey = key;
     try {
-      const r = await poll({ channelId: groupId ? undefined : channelId, dmWith, groupId, historyLimit, active: active.current });
+      const r = await poll({ ...target, historyLimit, active: active.current });
       active.current = false;
+      if (reqKey) setCache((c) => ({ ...c, [reqKey]: mergePoll(r.messages, c[reqKey]) }));
       setData(r);
     } catch (e) {
       const m = errMsg(e);
       if (/banned/i.test(m)) window.location.reload();
     }
-  }, [channelId, dmWith, groupId, historyLimit]);
-  useEffect(() => { setHistoryLimit(100); }, [channelId, dmWith, groupId]);
+  }, [key, target, historyLimit]);
+  useEffect(() => { setHistoryLimit(100); }, [key]);
 
+  // Background sync: every 5s while visible, 30s when hidden, instant catch-up on return
   useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, 2500);
-    return () => clearInterval(t);
+    let t: ReturnType<typeof setTimeout>;
+    const loop = async () => { await refresh(); t = setTimeout(loop, document.hidden ? 30000 : 5000); };
+    const onVis = () => { if (!document.hidden) { clearTimeout(t); loop(); } };
+    loop();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', onVis); };
   }, [refresh]);
+
+  const cacheRef = useRef(cache); cacheRef.current = cache;
+  useLiveMessages(target, key, () => cacheRef.current[key] || [], (k, msgs) => setCache((c) => ({ ...c, [k]: mergeLive(c[k], msgs) })));
 
   const prevNotif = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -68,10 +83,35 @@ export default function Chat() {
     prevNotif.current = new Set(data.notifications.map((n) => n.id).concat('init'));
   }, [data]);
 
+  const deliver = (p: Pending) => {
+    sendMessage({ ...p.target, content: p.content, imageUrl: p.imageUrl, replyToId: p.replyToId })
+      .then(() => setPending((ps) => ps.filter((x) => x.tempId !== p.tempId)))
+      .catch((e) => { setPending((ps) => ps.map((x) => (x.tempId === p.tempId ? { ...x, status: 'failed' } : x))); toast.error(errMsg(e)); });
+  };
+  const onSend = (m: { content: string; imageUrl?: string; replyToId?: string }) => {
+    const p: Pending = { ...m, tempId: `pending-${Date.now()}-${Math.random()}`, key, at: Date.now(), target, status: 'sending' };
+    setPending((ps) => [...ps, p]);
+    deliver(p);
+  };
+  const retry = (id: string) => {
+    const p = pending.find((x) => x.tempId === id);
+    if (!p) return;
+    const next = { ...p, status: 'sending' as const, at: Date.now() };
+    setPending((ps) => ps.map((x) => (x.tempId === id ? next : x)));
+    deliver(next);
+  };
+  const discard = (id: string) => setPending((ps) => ps.filter((x) => x.tempId !== id));
+
   const profiles = useMemo(() => new Map((data?.profiles || []).map((p) => [p.id, p])), [data?.profiles]);
   const go = (p: { channel?: string; dm?: string; group?: string }) => { setParams(p.dm ? { dm: p.dm } : p.group ? { group: p.group } : { channel: p.channel! }); setNavOpen(false); };
 
+  const real = cache[key] || [];
+  const mine = data ? pending.filter((p) => p.key === key && !(p.status === 'sending' && isConfirmed(p, real, data.me.id))) : [];
+  const messages = data ? [...real, ...mine.map((p) => pendingToMsg(p, data.me.id))] : [];
+  const pendingState = Object.fromEntries(mine.map((p) => [p.tempId, p.status]));
+
   if (!data) return <div className="flex h-screen items-center justify-center text-muted-foreground">Loading chat…</div>;
+  const view = { ...data, messages };
   const channel = data.channels.find((c) => c.id === channelId);
   const dmUser = dmWith ? profiles.get(dmWith) : undefined;
   const group = groupId ? (data.groups as Group[]).find((g) => g.id === groupId) : undefined;
@@ -101,8 +141,8 @@ export default function Chat() {
           <div className="ml-auto"><StreakPanel r={data.rewards} refresh={refresh} /></div>
           <button className="lg:hidden" onClick={() => setUsersOpen(true)}><Users className="h-5 w-5" /></button>
         </header>
-        <MessageList data={data} profiles={profiles} onUser={setViewUser} refresh={refresh} isDm={!!dmWith} onReply={setReplyTo} onLoadOlder={() => setHistoryLimit((n) => n + 100)} />
-        <Composer channelId={dmWith || groupId ? undefined : channel?.id} dmWith={dmWith} groupId={group?.id} placeholder={group ? `Message ${group.name}` : dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} replyTo={replyTo ? { id: replyTo.id, name: replyTo.isBot ? 'TBot' : profiles.get(replyTo.authorId || '')?.displayName || 'user', text: replyTo.content || '[image]' } : null} clearReply={() => setReplyTo(null)} />
+        <MessageList data={view} profiles={profiles} onUser={setViewUser} refresh={refresh} isDm={!!dmWith} onReply={setReplyTo} onLoadOlder={() => setHistoryLimit((n) => n + 100)} pending={pendingState} onRetry={retry} onDiscard={discard} />
+        <Composer channelId={dmWith || groupId ? undefined : channel?.id} dmWith={dmWith} groupId={group?.id} placeholder={group ? `Message ${group.name}` : dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} onSend={onSend} replyTo={replyTo ? { id: replyTo.id, name: replyTo.isBot ? 'TBot' : profiles.get(replyTo.authorId || '')?.displayName || 'user', text: replyTo.content || '[image]' } : null} clearReply={() => setReplyTo(null)} />
       </section>
       <aside className="hidden w-60 shrink-0 border-l bg-sidebar/60 backdrop-blur lg:block">{online}</aside>
       {group && groupOpen && <GroupSettingsDialog key={group.id} g={group} data={data} profiles={profiles} refresh={refresh} onClose={() => setGroupOpen(false)} onGone={() => { setGroupOpen(false); go({ channel: data.channels[0]?.id }); }} />}
