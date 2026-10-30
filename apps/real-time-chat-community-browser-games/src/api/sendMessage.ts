@@ -15,14 +15,15 @@ async function bot(channelId: string | undefined, dmKey: string | undefined, con
 
 const FALLBACK = ['Tralalero tralala! 🦈👟', 'Sì sì, I hear you amico! 🌊', 'Running on my Nikes, be right back 👟💨', 'Brainrot level: maximum 🧠'];
 
-async function botReply(name: string, content: string, channelId: string) {
-  const rec = await zite.aiChats.create({ record: { prompt: `You are TralaBot, the chat bot in #general. ${name} pinged you. User: ${content.slice(0, 800)}`, userId: null } });
+async function botReply(name: string, content: string, channelId: string, replyToId: string, channelName: string) {
+  const post = (text: string) => zite.messages.create({ record: { content: `@${name} ${text}`, channelId, isBot: true, authorId: 'bot', replyToId } });
+  const rec = await zite.aiChats.create({ record: { prompt: `You are TBot, the friendly robot chat bot in #${channelName}. ${name} pinged you. Reply briefly. User: ${content.slice(0, 800)}`, userId: null } });
   for (let i = 0; i < 12; i++) {
     await new Promise((r) => setTimeout(r, 1500));
     const r = await zite.aiChats.findOne({ id: rec.id });
-    if (r?.response) return bot(channelId, undefined, `@${name} ${r.response}`);
+    if (r?.response) { await post(r.response); return; }
   }
-  await bot(channelId, undefined, `@${name} ${FALLBACK[Math.floor(Math.random() * FALLBACK.length)]}`);
+  await post(FALLBACK[Math.floor(Math.random() * FALLBACK.length)]);
 }
 
 async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: string, channelName = '') {
@@ -140,7 +141,7 @@ export default createEndpoint({
       return { ok: true };
     }
 
-    await zite.messages.create({
+    const created = await zite.messages.create({
       record: { content, channelId: dmKey ? null : input.channelId!, dmKey: dmKey || null, authorId: me.id, imageUrl: input.imageUrl || null, isBot: false, pinned: false, replyToId: input.replyToId || null },
     });
 
@@ -166,8 +167,8 @@ export default createEndpoint({
         const { records } = await zite.profiles.findAll({ limit: 2000, fields: ['id'] });
         await notify(records.filter((r) => r.id !== me.id).map((r) => r.id), `📢 New announcement from ${me.displayName}`, `/chat?channel=${input.channelId}`);
       }
-      if (channelName === 'general' && mentions.some((m) => ['tralabot', 'bot', 'tralalero'].includes(m))) {
-        await botReply(me.displayName || 'someone', content, input.channelId!);
+      if (mentions.includes('tbot')) {
+        await botReply(me.displayName || 'someone', content, input.channelId!, created.id, channelName);
       }
     }
     return { ok: true };

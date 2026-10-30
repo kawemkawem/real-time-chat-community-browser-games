@@ -5,7 +5,7 @@ import { messageAction } from 'zitejs/api';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
 import type { ChatData, ProfileLite } from '../../pages/Chat';
-import { errMsg, rank, SHARK } from '../../lib/shared';
+import { errMsg, rank } from '../../lib/shared';
 import { UserAvatar, Badges, nameColor } from './UserBits';
 import ReportDialog from './ReportDialog';
 
@@ -60,16 +60,16 @@ export default function MessageList({ data, profiles, onUser, refresh, isDm, onR
             <div key={m.id} className={cn('group relative flex gap-3 rounded-lg px-2 hover:bg-secondary/40', grouped ? 'py-0.5' : 'mt-3 py-1', m.pinned && 'bg-primary/5')}>
               <div className="w-9 shrink-0">
                 {!grouped && (bot
-                  ? <img src={SHARK} alt="" className="shark-cutout h-9 w-9 rounded-full object-cover" />
+                  ? <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-lg text-primary-foreground" aria-label="TBot">🤖</div>
                   : <button onClick={() => p && onUser(p.id)}><UserAvatar url={p?.avatarUrl} name={p?.displayName} deco={p?.decoration} /></button>)}
               </div>
               <div className="min-w-0 flex-1">
                 {m.replyToId && (() => { const o = data.messages.find((x) => x.id === m.replyToId); const op = o && profiles.get(o.authorId || ''); return (
-                  <div className="mb-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><Reply className="h-3 w-3 -scale-x-100" /><span className="font-semibold">@{op?.displayName || (o?.isBot ? 'TralaBot' : 'message')}</span><span className="truncate">{o ? (o.content || '[image]') : 'older message'}</span></div>
+                  <div className="mb-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><Reply className="h-3 w-3 -scale-x-100" /><span className="font-semibold">@{op?.displayName || (o?.isBot ? 'TBot' : 'message')}</span><span className="truncate">{o ? (o.content || '[image]') : 'older message'}</span></div>
                 ); })()}
                 {!grouped && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button className={cn('font-semibold hover:underline', nameColor(p?.profileColor))} onClick={() => p && onUser(p.id)}>{bot ? 'TralaBot' : p?.displayName || 'deleted user'}</button>
+                    <button className={cn('font-semibold hover:underline', nameColor(p?.profileColor))} onClick={() => p && onUser(p.id)}>{bot ? 'TBot' : p?.displayName || 'deleted user'}</button>
                     {bot ? <span className="flex items-center gap-0.5 rounded bg-primary px-1 text-[10px] font-bold text-primary-foreground"><Bot className="h-3 w-3" />BOT</span> : <Badges p={p} />}
                     <span className="text-[11px] text-muted-foreground">{m.created ? format(new Date(m.created), 'MMM d, h:mm a') : ''}</span>
                   </div>

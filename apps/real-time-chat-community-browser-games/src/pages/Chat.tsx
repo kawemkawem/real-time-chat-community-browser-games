@@ -88,7 +88,7 @@ export default function Chat() {
           <button className="ml-auto lg:hidden" onClick={() => setUsersOpen(true)}><Users className="h-5 w-5" /></button>
         </header>
         <MessageList data={data} profiles={profiles} onUser={setViewUser} refresh={refresh} isDm={!!dmWith} onReply={setReplyTo} />
-        <Composer channelId={dmWith ? undefined : channel?.id} dmWith={dmWith} placeholder={dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} replyTo={replyTo ? { id: replyTo.id, name: replyTo.isBot ? 'TralaBot' : profiles.get(replyTo.authorId || '')?.displayName || 'user', text: replyTo.content || '[image]' } : null} clearReply={() => setReplyTo(null)} />
+        <Composer channelId={dmWith ? undefined : channel?.id} dmWith={dmWith} placeholder={dmUser ? `Message @${dmUser.displayName}` : `Message #${channel?.name || ''} — type /help for commands`} refresh={refresh} replyTo={replyTo ? { id: replyTo.id, name: replyTo.isBot ? 'TBot' : profiles.get(replyTo.authorId || '')?.displayName || 'user', text: replyTo.content || '[image]' } : null} clearReply={() => setReplyTo(null)} />
       </section>
       <aside className="hidden w-60 shrink-0 border-l bg-sidebar/60 backdrop-blur lg:block">{online}</aside>
       {viewUser && <UserDialog id={viewUser} me={data.me} blocked={data.blocked} onClose={() => setViewUser(null)} onDm={(id) => { setViewUser(null); go({ dm: id }); }} refresh={refresh} />}
