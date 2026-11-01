@@ -1,5 +1,4 @@
-export const SHARK =
-  'https://images.fillout.com/909525/h8gmmcvbzz/generated-images/rTzVUZHaaHiAfxC4hvD6bH/img_Ee59p8u0Bzzq3qOy.jpg';
+export const SHARK = '/shark-cutout.png';
 
 export const ROLE_STYLE: Record<string, { color: string; label: string }> = {
   Owner: { color: 'bg-amber-400/15 text-amber-300 border-amber-400/40', label: '👑 Owner' },
