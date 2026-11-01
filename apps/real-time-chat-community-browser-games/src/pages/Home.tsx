@@ -10,7 +10,7 @@ export default function Home() {
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: [0, -10, 0] }}
         transition={{ opacity: { duration: 0.6 }, scale: { duration: 0.6 }, y: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
-        className="shark-cutout w-[min(80vw,380px)]"
+        className="shark-cutout w-[min(80vw,320px)]"
       />
       <motion.h1
         initial={{ opacity: 0, y: 12 }}
