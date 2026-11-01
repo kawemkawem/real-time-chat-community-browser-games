@@ -87,4 +87,4 @@
 
 .font-display { font-family: 'Lilita One', 'Outfit', sans-serif; letter-spacing: 0.01em; }
 /* Kept as a semantic hook for the isolated shark artwork. */
-.shark-cutout { display: block; }
+.shark-cutout { display: block; mix-blend-mode: screen; }
