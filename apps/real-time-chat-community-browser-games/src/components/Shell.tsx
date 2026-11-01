@@ -26,7 +26,7 @@ export default function Shell() {
       {!chat && (
         <Link to="/" className="fixed left-5 top-4 z-40 flex items-center gap-2">
           <span className="font-display text-3xl text-primary drop-shadow-[0_0_12px_hsl(199_95%_52%/0.6)]">TT</span>
-          <img src={SHARK} alt="" className="shark-cutout h-10 w-12 object-cover" />
+          <img src={SHARK} alt="" className="shark-cutout h-10 w-12 object-contain" />
         </Link>
       )}
       <Outlet />

@@ -86,9 +86,5 @@
 }
 
 .font-display { font-family: 'Lilita One', 'Outfit', sans-serif; letter-spacing: 0.01em; }
-/* "Removes" the black background of the shark image on dark-blue surfaces */
-.shark-cutout {
-  mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 75%);
-}
+/* Kept as a semantic hook for the isolated shark artwork. */
+.shark-cutout { display: block; }

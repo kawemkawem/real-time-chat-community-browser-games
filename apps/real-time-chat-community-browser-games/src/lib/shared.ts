@@ -1,5 +1,5 @@
 export const SHARK =
-  'https://images.fillout.com/orgid-407996/flowpublicid-anon-zite/widgetid-default/wRnAzpwrV2c6w4X9VS4BEA/pasted-image-1793314257480.png';
+  'https://images.fillout.com/909525/h8gmmcvbzz/generated-images/4f9ShBEuAHhWN6iEtyUTiG/img_LEpN-onsC6_LB4cK.jpg';
 
 export const ROLE_STYLE: Record<string, { color: string; label: string }> = {
   Owner: { color: 'bg-amber-400/15 text-amber-300 border-amber-400/40', label: '👑 Owner' },
