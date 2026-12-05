@@ -98,8 +98,8 @@ export default function Settings() {
         </div>
       </div>
       <section className="mt-6 flex items-center justify-between gap-4 rounded-2xl border bg-card p-6">
-        <div><h2 className="text-lg font-semibold">Holiday snowfall</h2><p className="mt-1 text-sm text-muted-foreground">Snowflakes stay behind the page and never block clicks.</p></div>
-        <Switch checked={snowEnabled} onCheckedChange={toggleSnow} aria-label="Show falling snow" />
+        <div><h2 className="text-lg font-semibold">Turn off snow</h2><p className="mt-1 text-sm text-muted-foreground">Use the switch to hide falling snow on this device.</p></div>
+        <Switch checked={snowEnabled} onCheckedChange={toggleSnow} aria-label={snowEnabled ? 'Turn snow off' : 'Turn snow on'} />
       </section>
       <section className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
         <div><h2 className="text-lg font-semibold">Login &amp; password</h2><p className="mt-1 text-sm text-muted-foreground">Sign in with a username and password, with no email required.</p></div>
