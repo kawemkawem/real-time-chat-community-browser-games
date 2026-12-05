@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Send, X, Loader2 } from 'lucide-react';
 import { useUpload } from 'zitejs/upload';
-import { sendMessage } from 'zitejs/api';
+import { sendMessage } from '../../lib/api';
 import { toast } from 'sonner';
 import { errMsg } from '../../lib/shared';
 

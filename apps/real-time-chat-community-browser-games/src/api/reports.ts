@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getActiveMe, isStaff, log, notify } from '../lib/server';
+import { fail, getActiveMember, isStaff, log, notify } from '../lib/server';
 
 export default createEndpoint({
   description: 'Submit a report, or (staff) list and resolve reports',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     action: z.enum(['submit', 'list', 'resolve']),
     targetId: z.string().optional(),
     messageContent: z.string().optional(),
@@ -15,7 +15,7 @@ export default createEndpoint({
   }),
   outputSchema: z.any(),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     if (input.action === 'submit') {
       if (!input.reason?.trim()) fail('Please give a reason.');
       await zite.reports.create({ record: { reason: input.reason, reporterId: me.id, targetId: input.targetId || null, messageContent: input.messageContent || null, status: 'Open' } });

@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getActiveMe, notify } from '../lib/server';
+import { fail, getActiveMember, notify } from '../lib/server';
 
 const MAX = 25;
 const split = (s?: string) => (s || '').split(',').filter(Boolean);
 
 export default createEndpoint({
   description: 'Creates and manages private group chats (invite, leave, rename, remove, delete)',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     action: z.enum(['create', 'invite', 'leave', 'update', 'remove', 'delete']),
     id: z.string().optional(),
     name: z.string().max(40).optional(),
@@ -18,7 +18,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ id: z.string().optional() }),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     const myBlocks = split(me.blockedIds);
 
     const validInvitees = async (ids: string[]) => {

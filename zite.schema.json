@@ -322,6 +322,59 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "frMroY6nbs3",
+          "sdkName": "username",
+          "definition": {
+            "name": "Username",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foDbcDsVM97",
+          "sdkName": "passwordHash",
+          "definition": {
+            "name": "Password Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjbRHZFTUKQ",
+          "sdkName": "passwordSalt",
+          "definition": {
+            "name": "Password Salt",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2yHmsmkRwY",
+          "sdkName": "failedLogins",
+          "definition": {
+            "name": "Failed Logins",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fbsSTPp5nhK",
+          "sdkName": "loginLockedUntil",
+          "definition": {
+            "name": "Login Locked Until",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
         }
       ]
     },
@@ -833,6 +886,60 @@
         },
         {
           "id": "ftLBGZ5xkvt",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsSkuJvATLf",
+      "sdkName": "loginSessions",
+      "name": "Login Sessions",
+      "primaryFieldId": "f1x3apmzpSg",
+      "fields": [
+        {
+          "id": "f1x3apmzpSg",
+          "sdkName": "tokenHash",
+          "definition": {
+            "name": "Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4TWkD2WRQc",
+          "sdkName": "profileId",
+          "definition": {
+            "name": "Profile Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f59o2FTN2YG",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Expires At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fjJ7zujeLMs",
           "sdkName": "created",
           "definition": {
             "name": "Created",

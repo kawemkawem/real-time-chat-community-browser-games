@@ -1,16 +1,16 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getMe, isStaff } from '../lib/server';
+import { fail, resolveMember, isStaff } from '../lib/server';
 
 const WINDOW_MS = 25000;
 const TICK_MS = 300;
 
 export default createEndpoint({
   description: 'Streams new messages in the open channel, DM or group as they arrive',
-  authenticated: true,
   stream: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     channelId: z.string().optional(),
     dmWith: z.string().optional(),
     groupId: z.string().optional(),
@@ -19,7 +19,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ ended: z.boolean() }),
   execute: async ({ input, context, stream }) => {
-    const me = await getMe(context.user.id);
+    const me = await resolveMember(context.user?.id, input.sessionToken);
     let filters: NonNullable<Parameters<typeof zite.messages.findAll>[0]>['filters'];
     if (input.dmWith) filters = { dmKey: [me.id, input.dmWith].sort().join('_') };
     else if (input.groupId) {

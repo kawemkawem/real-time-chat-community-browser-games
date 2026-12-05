@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { applications, poll, reports, type ApplicationsOutputType, type PollOutputType } from 'zitejs/api';
+import { applications, poll, reports, type ApplicationsOutputType, type PollOutputType } from '../lib/api';
 import { Button } from '@project/components/ui/button';
 import { Textarea } from '@project/components/ui/textarea';
 import { Badge } from '@project/components/ui/badge';

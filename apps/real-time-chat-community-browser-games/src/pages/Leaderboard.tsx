@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { casino } from 'zitejs/api';
+import { casino } from '../lib/api';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { UserAvatar, RoleBadge } from '../components/chat/UserBits';
 

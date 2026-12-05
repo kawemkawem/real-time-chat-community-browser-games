@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import {
-  applyMod, botPost, claimDaily, coinflip, fail, findByName, getActiveMe, isStaff, log, notify, rank, steal, type Profile,
+  applyMod, botPost, claimDaily, coinflip, fail, findByName, getActiveMember, isStaff, log, notify, rank, steal, type Profile,
 } from '../lib/server';
 import * as G from '../lib/casinoGames';
 import { postTrivia, checkTrivia } from '../lib/trivia';
@@ -101,8 +101,8 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
 
 export default createEndpoint({
   description: 'Sends a chat or direct message, running bot commands',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     channelId: z.string().optional(),
     dmWith: z.string().optional(),
     groupId: z.string().optional(),
@@ -112,7 +112,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     const content = input.content.trim();
     if (!content && !input.imageUrl) fail('Message is empty.');
     if (me.mutedUntil && new Date(me.mutedUntil) > new Date()) fail(`You are muted until ${new Date(me.mutedUntil).toLocaleString()}.`);

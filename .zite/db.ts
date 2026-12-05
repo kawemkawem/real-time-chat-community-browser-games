@@ -124,6 +124,13 @@ export type ProfilesRecordType = {
   specialRole?: string;
   lastVisitDay?: string;
   lastSpin?: string;
+  username?: string;
+  passwordHash?: string;
+  passwordSalt?: string;
+  /** "Failed Logins". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  failedLogins?: number;
+  /** "Login Locked Until". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  loginLockedUntil?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -155,6 +162,11 @@ export type ProfilesRecordInput = {
   specialRole: string | null;
   lastVisitDay: string | null;
   lastSpin: string | null;
+  username: string | null;
+  passwordHash: string | null;
+  passwordSalt: string | null;
+  failedLogins: string | number | null;
+  loginLockedUntil: string | Date | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */
@@ -324,6 +336,25 @@ export type GroupChatsRecordInput = {
   memberIds: string | null;
 };
 
+/** A record in the "Login Sessions" table, as it is read back. */
+export type LoginSessionsRecordType = {
+  id: string;
+  /** Primary field. "Token Hash" */
+  tokenHash?: string;
+  profileId?: string;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Login Sessions" table. */
+export type LoginSessionsRecordInput = {
+  tokenHash: string | null;
+  profileId: string | null;
+  expiresAt: string | Date | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -343,6 +374,7 @@ export const zite = {
   aiChats: createTableClient<AiChatsRecordType, AiChatsRecordInput>('AiChats'), // "Ai Chats"
   trivia: createTableClient<TriviaRecordType, TriviaRecordInput>('Trivia'), // "Trivia"
   groupChats: createTableClient<GroupChatsRecordType, GroupChatsRecordInput>('GroupChats'), // "Group Chats"
+  loginSessions: createTableClient<LoginSessionsRecordType, LoginSessionsRecordInput>('LoginSessions'), // "Login Sessions"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

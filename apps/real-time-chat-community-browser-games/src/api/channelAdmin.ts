@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getActiveMe, isStaff, log, rank } from '../lib/server';
+import { fail, getActiveMember, isStaff, log, rank } from '../lib/server';
 
 export default createEndpoint({
   description: 'Staff channel management: create, rename, delete, lock and unlock channels',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     action: z.enum(['create', 'rename', 'delete', 'lock', 'unlock']),
     id: z.string().optional(),
     name: z.string().optional(),
@@ -14,7 +14,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     if (!isStaff(me)) fail('Staff only.');
     const name = (input.name || '').toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').slice(0, 30);
     if (input.action === 'create') {

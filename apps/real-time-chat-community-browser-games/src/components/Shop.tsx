@@ -1,7 +1,7 @@
 import { Button } from '@project/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import { cn } from '@project/components/lib/utils';
-import type { PollOutputType } from 'zitejs/api';
+import type { PollOutputType } from '../lib/api';
 import { SHOP, item, type ShopItem } from '../lib/catalog';
 import { ShopBadge, UserAvatar } from './chat/UserBits';
 

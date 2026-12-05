@@ -1,19 +1,19 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getActiveMe, isStaff, log, notify, rank } from '../lib/server';
+import { fail, getActiveMember, isStaff, log, notify, rank } from '../lib/server';
 
 export default createEndpoint({
   description: 'Mod applications: submit, list, accept or deny',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     action: z.enum(['submit', 'list', 'accept', 'deny']),
     answers: z.string().optional(),
     id: z.string().optional(),
   }),
   outputSchema: z.any(),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     if (input.action === 'submit') {
       if (!input.answers || input.answers.length < 20) fail('Please answer the questions in more detail.');
       const existing = await zite.modApplications.findOne({ filters: { applicantId: me.id, status: 'Pending' } });

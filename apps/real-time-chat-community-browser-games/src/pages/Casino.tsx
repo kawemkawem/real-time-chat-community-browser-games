@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { casino, poll, type CasinoOutputType, type PollOutputType } from 'zitejs/api';
+import { casino, poll, type CasinoOutputType, type PollOutputType } from '../lib/api';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getProfile, modAction, updateProfile, type GetProfileOutputType, type PollOutputType } from 'zitejs/api';
+import { getProfile, modAction, updateProfile, resetUsernamePassword, type GetProfileOutputType, type PollOutputType } from '../../lib/api';
 import { Dialog, DialogContent, DialogTitle } from '@project/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
@@ -18,6 +19,8 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   const [minutes, setMinutes] = useState('');
   const [role, setRole] = useState<string>('');
   const [reporting, setReporting] = useState(false);
+  const [temporaryPassword, setTemporaryPassword] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
   const load = () => getProfile({ id }).then((r) => { setP(r); setRole(r.role || 'Member'); }).catch((e) => toast.error(errMsg(e)));
   useEffect(() => { load(); }, [id]);
 
@@ -25,8 +28,13 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   const self = id === me.id;
   const canMod = !self && p && myRank >= 1 && rank(p.role) < myRank;
   const canRole = !self && p && myRank >= 3 && (rank(p.role) < myRank || me.role === 'Owner');
+  const canReset = Boolean(!self && p?.username && myRank >= 3 && rank(p.role) < myRank);
   const isBlocked = blocked.includes(id);
   const mins = Number(minutes) > 0 ? Number(minutes) : undefined;
+  const resetPassword = async () => {
+    try { const result = await resetUsernamePassword({ targetId: id }); setTemporaryPassword(result.temporaryPassword); setConfirmReset(false); }
+    catch (e) { toast.error(errMsg(e)); }
+  };
 
   const mod = async (action: 'mute' | 'unmute' | 'ban' | 'unban' | 'kick' | 'setRole' | 'setSpecial') => {
     try { const r = await modAction({ targetId: id, action, reason, minutes: mins, role }); toast.success(r.message.replace(/\*\*/g, '')); load(); refresh(); }
@@ -75,6 +83,10 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
               {me.role === 'Owner' && !self && (
                 <Button size="sm" variant="outline" className="mt-3" onClick={() => mod('setSpecial')}>🎬 {p.specialRole ? 'Remove' : 'Give'} Content Creator</Button>
               )}
+              {canReset && <div className="mt-3 rounded-xl border bg-secondary/40 p-3">
+                <Button size="sm" variant="outline" onClick={() => setConfirmReset(true)}>Reset username password</Button>
+                {temporaryPassword && <div className="mt-3 space-y-2 text-sm"><p>Temporary password for <strong>{p.username}</strong> (shown once):</p><div className="flex items-center gap-2"><code className="break-all rounded bg-background px-2 py-1">{temporaryPassword}</code><Button size="sm" variant="ghost" onClick={async () => { try { await navigator.clipboard.writeText(temporaryPassword); toast.success('Temporary password copied'); } catch { toast.error('Could not copy password'); } }}>Copy</Button></div><p className="text-xs text-muted-foreground">Share it privately. They can change it in Settings after signing in.</p></div>}
+              </div>}
               {canRole && (
                 <div className="mt-3 space-y-2 rounded-xl border bg-secondary/40 p-3">
                   <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Role</div>
@@ -93,6 +105,12 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
         )}
         {reporting && <ReportDialog targetId={id} onClose={() => setReporting(false)} />}
       </DialogContent>
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>Reset {p?.username}’s password?</AlertDialogTitle><AlertDialogDescription>This signs them out on all devices and creates a temporary password. You’ll need to share it with them privately.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={resetPassword}>Reset password</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

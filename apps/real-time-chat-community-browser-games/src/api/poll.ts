@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { ensureChannels, getMe, isStaff, today, visitPatch } from '../lib/server';
+import { ensureChannels, resolveMember, isStaff, today, visitPatch } from '../lib/server';
+import { safeProfile } from '../lib/usernameAuth';
 
 export default createEndpoint({
   description: 'Returns live chat state: channels, groups, messages, users, DMs and notifications',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     channelId: z.string().optional(),
     dmWith: z.string().optional(),
     groupId: z.string().optional(),
@@ -15,7 +16,7 @@ export default createEndpoint({
   }),
   outputSchema: z.any(),
   execute: async ({ input, context }) => {
-    const me = await getMe(context.user.id, context.user.firstName || context.user.email.split('@')[0]);
+    const me = await resolveMember(context.user?.id, input.sessionToken, context.user?.firstName || context.user?.email?.split('@')[0]);
     const now = Date.now();
     const patch: Record<string, string | number> = { ...visitPatch(me) };
     if (!me.lastSeen || now - new Date(me.lastSeen).getTime() > 15000) patch.lastSeen = new Date().toISOString();
@@ -72,7 +73,7 @@ export default createEndpoint({
     const fresh = { ...me, ...patch };
     const t = today();
     return {
-      me: fresh,
+      me: { ...safeProfile(fresh), hasPassword: Boolean(fresh.passwordHash) },
       channels,
       groups,
       messages: messages.reverse(),

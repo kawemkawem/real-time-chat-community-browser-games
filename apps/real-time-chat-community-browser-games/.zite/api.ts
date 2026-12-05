@@ -6,16 +6,21 @@ import type { default as _AiChatEp } from '../src/api/aiChat';
 import type { default as _ApplicationsEp } from '../src/api/applications';
 import type { default as _CasinoEp } from '../src/api/casino';
 import type { default as _ChannelAdminEp } from '../src/api/channelAdmin';
+import type { default as _CreateUsernameAccountEp } from '../src/api/createUsernameAccount';
 import type { default as _GetProfileEp } from '../src/api/getProfile';
 import type { default as _GroupsEp } from '../src/api/groups';
 import type { default as _LiveMessagesEp } from '../src/api/liveMessages';
+import type { default as _LoginUsernameEp } from '../src/api/loginUsername';
+import type { default as _LogoutUsernameEp } from '../src/api/logoutUsername';
 import type { default as _MarkNotificationsEp } from '../src/api/markNotifications';
 import type { default as _MessageActionEp } from '../src/api/messageAction';
 import type { default as _ModActionEp } from '../src/api/modAction';
 import type { default as _PollEp } from '../src/api/poll';
 import type { default as _ReportsEp } from '../src/api/reports';
+import type { default as _ResetUsernamePasswordEp } from '../src/api/resetUsernamePassword';
 import type { default as _RewardsEp } from '../src/api/rewards';
 import type { default as _SendMessageEp } from '../src/api/sendMessage';
+import type { default as _UpdateCredentialsEp } from '../src/api/updateCredentials';
 import type { default as _UpdateProfileEp } from '../src/api/updateProfile';
 
 type _AiChatCfg = typeof _AiChatEp;
@@ -38,6 +43,11 @@ export type ChannelAdminInputType = NonNullable<_ChannelAdminCfg['inputSchema']>
 export type ChannelAdminOutputType = Awaited<ReturnType<_ChannelAdminCfg['execute']>>;
 export const channelAdmin = createCaller<ChannelAdminInputType, ChannelAdminOutputType>('channelAdmin');
 
+type _CreateUsernameAccountCfg = typeof _CreateUsernameAccountEp;
+export type CreateUsernameAccountInputType = NonNullable<_CreateUsernameAccountCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateUsernameAccountCfg['execute']>[0]['input'];
+export type CreateUsernameAccountOutputType = Awaited<ReturnType<_CreateUsernameAccountCfg['execute']>>;
+export const createUsernameAccount = createCaller<CreateUsernameAccountInputType, CreateUsernameAccountOutputType>('createUsernameAccount');
+
 type _GetProfileCfg = typeof _GetProfileEp;
 export type GetProfileInputType = NonNullable<_GetProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetProfileCfg['execute']>[0]['input'];
 export type GetProfileOutputType = Awaited<ReturnType<_GetProfileCfg['execute']>>;
@@ -52,6 +62,16 @@ type _LiveMessagesCfg = typeof _LiveMessagesEp;
 export type LiveMessagesInputType = NonNullable<_LiveMessagesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LiveMessagesCfg['execute']>[0]['input'];
 export type LiveMessagesOutputType = Awaited<ReturnType<_LiveMessagesCfg['execute']>>;
 export const liveMessages = createStreamingCaller<LiveMessagesInputType, LiveMessagesOutputType>('liveMessages');
+
+type _LoginUsernameCfg = typeof _LoginUsernameEp;
+export type LoginUsernameInputType = NonNullable<_LoginUsernameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LoginUsernameCfg['execute']>[0]['input'];
+export type LoginUsernameOutputType = Awaited<ReturnType<_LoginUsernameCfg['execute']>>;
+export const loginUsername = createCaller<LoginUsernameInputType, LoginUsernameOutputType>('loginUsername');
+
+type _LogoutUsernameCfg = typeof _LogoutUsernameEp;
+export type LogoutUsernameInputType = NonNullable<_LogoutUsernameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LogoutUsernameCfg['execute']>[0]['input'];
+export type LogoutUsernameOutputType = Awaited<ReturnType<_LogoutUsernameCfg['execute']>>;
+export const logoutUsername = createCaller<LogoutUsernameInputType, LogoutUsernameOutputType>('logoutUsername');
 
 type _MarkNotificationsCfg = typeof _MarkNotificationsEp;
 export type MarkNotificationsInputType = NonNullable<_MarkNotificationsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_MarkNotificationsCfg['execute']>[0]['input'];
@@ -78,6 +98,11 @@ export type ReportsInputType = NonNullable<_ReportsCfg['inputSchema']> extends {
 export type ReportsOutputType = Awaited<ReturnType<_ReportsCfg['execute']>>;
 export const reports = createCaller<ReportsInputType, ReportsOutputType>('reports');
 
+type _ResetUsernamePasswordCfg = typeof _ResetUsernamePasswordEp;
+export type ResetUsernamePasswordInputType = NonNullable<_ResetUsernamePasswordCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ResetUsernamePasswordCfg['execute']>[0]['input'];
+export type ResetUsernamePasswordOutputType = Awaited<ReturnType<_ResetUsernamePasswordCfg['execute']>>;
+export const resetUsernamePassword = createCaller<ResetUsernamePasswordInputType, ResetUsernamePasswordOutputType>('resetUsernamePassword');
+
 type _RewardsCfg = typeof _RewardsEp;
 export type RewardsInputType = NonNullable<_RewardsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RewardsCfg['execute']>[0]['input'];
 export type RewardsOutputType = Awaited<ReturnType<_RewardsCfg['execute']>>;
@@ -87,6 +112,11 @@ type _SendMessageCfg = typeof _SendMessageEp;
 export type SendMessageInputType = NonNullable<_SendMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendMessageCfg['execute']>[0]['input'];
 export type SendMessageOutputType = Awaited<ReturnType<_SendMessageCfg['execute']>>;
 export const sendMessage = createCaller<SendMessageInputType, SendMessageOutputType>('sendMessage');
+
+type _UpdateCredentialsCfg = typeof _UpdateCredentialsEp;
+export type UpdateCredentialsInputType = NonNullable<_UpdateCredentialsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateCredentialsCfg['execute']>[0]['input'];
+export type UpdateCredentialsOutputType = Awaited<ReturnType<_UpdateCredentialsCfg['execute']>>;
+export const updateCredentials = createCaller<UpdateCredentialsInputType, UpdateCredentialsOutputType>('updateCredentials');
 
 type _UpdateProfileCfg = typeof _UpdateProfileEp;
 export type UpdateProfileInputType = NonNullable<_UpdateProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateProfileCfg['execute']>[0]['input'];
@@ -99,15 +129,20 @@ export const api = {
   applications,
   casino,
   channelAdmin,
+  createUsernameAccount,
   getProfile,
   groups,
   liveMessages,
+  loginUsername,
+  logoutUsername,
   markNotifications,
   messageAction,
   modAction,
   poll,
   reports,
+  resetUsernamePassword,
   rewards,
   sendMessage,
+  updateCredentials,
   updateProfile,
 };

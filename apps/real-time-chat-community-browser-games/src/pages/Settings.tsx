@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
-import { poll, updateProfile } from 'zitejs/api';
+import { poll, updateProfile, updateCredentials, logoutUsername, getUsernameSession, clearUsernameSession } from '../lib/api';
 import { useUpload } from 'zitejs/upload';
-import { logout } from 'zitejs/auth';
+import { logout, useAuth } from 'zitejs/auth';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';
@@ -13,15 +13,21 @@ import { errMsg } from '../lib/shared';
 import { UserAvatar, RoleBadge } from '../components/chat/UserBits';
 
 export default function Settings() {
+  const { user } = useAuth();
   const [form, setForm] = useState({ displayName: '', bio: '', avatarUrl: '', bannerUrl: '' });
   const [role, setRole] = useState<string>();
+  const [username, setUsername] = useState('');
+  const [hasPassword, setHasPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const { upload, isUploading } = useUpload();
   const [picker, setPicker] = useState<'avatarUrl' | 'bannerUrl' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    poll({}).then(({ me }) => { setRole(me.role); setForm({ displayName: me.displayName || '', bio: me.bio || '', avatarUrl: me.avatarUrl || '', bannerUrl: me.bannerUrl || '' }); });
+    poll({}).then(({ me }) => { setRole(me.role); setUsername(me.username || ''); setHasPassword(Boolean(me.hasPassword)); setForm({ displayName: me.displayName || '', bio: me.bio || '', avatarUrl: me.avatarUrl || '', bannerUrl: me.bannerUrl || '' }); });
   }, []);
 
   const up = async (key: 'avatarUrl' | 'bannerUrl', f?: File) => {
@@ -32,6 +38,22 @@ export default function Settings() {
   const save = async () => {
     setSaving(true);
     try { await updateProfile(form); toast.success('Profile saved'); } catch (e) { toast.error(errMsg(e)); } finally { setSaving(false); }
+  };
+
+  const saveCredentials = async () => {
+    if (newPassword !== confirmPassword) { toast.error('The passwords do not match.'); return; }
+    setSaving(true);
+    try {
+      await updateCredentials({ username, password: newPassword, currentPassword: hasPassword ? currentPassword : undefined });
+      setHasPassword(true); setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); toast.success('Login details saved');
+    } catch (e) { toast.error(errMsg(e)); } finally { setSaving(false); }
+  };
+
+  const signOut = async () => {
+    const token = getUsernameSession();
+    try { if (token) await logoutUsername({ token }); } catch { /* clear local session regardless */ }
+    clearUsernameSession();
+    if (user) await logout(); else window.location.assign('/');
   };
 
   return (
@@ -62,12 +84,19 @@ export default function Settings() {
             <p className="mt-1 text-xs text-muted-foreground">Letters, numbers and underscores. People @mention you with this.</p></div>
           <div><Label>Bio</Label><Textarea maxLength={500} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>
           <div className="flex justify-between">
-            <Button variant="outline" onClick={() => logout()}>Sign out</Button>
+            <Button variant="outline" onClick={signOut}>Sign out</Button>
             <Button onClick={save} disabled={saving || isUploading}>Save changes</Button>
           </div>
         </div>
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Sign-in is passwordless: you get a one-time code by email (or use Google), so there's no password to change or lose.</p>
+      <section className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
+        <div><h2 className="text-lg font-semibold">Login &amp; password</h2><p className="mt-1 text-sm text-muted-foreground">Sign in with a username and password, with no email required.</p></div>
+        {hasPassword ? <p className="text-sm">Signed in as <strong>{username}</strong></p> : <div><Label htmlFor="login-username">Username</Label><Input id="login-username" autoComplete="username" maxLength={20} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="3–20 letters, numbers or underscores" /></div>}
+        {hasPassword && <div><Label htmlFor="current-password">Current password</Label><Input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>}
+        <div className="grid gap-4 sm:grid-cols-2"><div><Label htmlFor="new-password">{hasPassword ? 'New password' : 'Password'}</Label><Input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div><div><Label htmlFor="confirm-new-password">Confirm password</Label><Input id="confirm-new-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></div></div>
+        <Button onClick={saveCredentials} disabled={saving || !username || !newPassword || (hasPassword && !currentPassword)}>{saving ? 'Saving…' : hasPassword ? 'Update login details' : 'Add username & password'}</Button>
+        <p className="text-xs text-muted-foreground">If you forget a password on an account without email, a community admin will need to reset it.</p>
+      </section>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, Hash, Lock, Pencil, Plus, Trash2, Megaphone, Shield } from 'lucide-react';
-import { channelAdmin, markNotifications } from 'zitejs/api';
+import { channelAdmin, markNotifications } from '../../lib/api';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@project/components/ui/dialog';
 import { Input } from '@project/components/ui/input';

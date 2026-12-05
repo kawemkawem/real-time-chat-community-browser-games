@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { rewards } from 'zitejs/api';
+import { rewards } from '../../lib/api';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Button } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';

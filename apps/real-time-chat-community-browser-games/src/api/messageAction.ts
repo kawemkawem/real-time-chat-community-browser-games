@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getActiveMe, isStaff, log } from '../lib/server';
+import { fail, getActiveMember, isStaff, log } from '../lib/server';
 
 export default createEndpoint({
   description: 'Deletes, pins or unpins a message',
-  authenticated: true,
-  inputSchema: z.object({ messageId: z.string(), action: z.enum(['delete', 'pin', 'unpin']) }),
+  inputSchema: z.object({
+    sessionToken: z.string().optional(), messageId: z.string(), action: z.enum(['delete', 'pin', 'unpin']) }),
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     const msg = await zite.messages.findOne({ id: input.messageId });
     if (!msg) fail('Message not found.');
     const own = msg!.authorId === me.id;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { liveMessages } from 'zitejs/api';
+import { liveMessages } from '../lib/api';
 import type { ChatData } from '../pages/Chat';
 
 type Msg = ChatData['messages'][number];

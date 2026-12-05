@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { botPost, claimDaily, coinflip, fail, getActiveMe, steal } from '../lib/server';
+import { botPost, claimDaily, coinflip, fail, getActiveMember, steal } from '../lib/server';
 import { buy, give, equip, unequip } from '../lib/casinoGames';
 
 const SYMBOLS = ['🦈', '👟', '🍕', '🍝', '💎', '7️⃣'];
@@ -9,8 +9,8 @@ const PAYOUT: Record<string, number> = { '🦈': 10, '👟': 5, '🍕': 4, '🍝
 
 export default createEndpoint({
   description: 'Casino and coin actions: daily, coinflip, slots, high card, steal, leaderboard',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     game: z.enum(['daily', 'coinflip', 'slots', 'highcard', 'steal', 'leaderboard', 'buy', 'give', 'equip', 'unequip']),
     bet: z.number().optional(),
     pick: z.string().optional(),
@@ -18,7 +18,7 @@ export default createEndpoint({
   }),
   outputSchema: z.any(),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     const bet = Math.floor(input.bet || 0);
     const checkBet = () => {
       if (bet < 1) fail('Bet must be at least 1 coin.');

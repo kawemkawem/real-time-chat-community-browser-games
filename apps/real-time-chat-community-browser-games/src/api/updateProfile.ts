@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getMe } from '../lib/server';
+import { fail, resolveMember } from '../lib/server';
 
 export default createEndpoint({
   description: 'Updates the signed-in user profile, terms agreement and block list',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     displayName: z.string().optional(),
     bio: z.string().max(500).optional(),
     avatarUrl: z.string().optional(),
@@ -17,7 +17,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
-    const me = await getMe(context.user.id);
+    const me = await resolveMember(context.user?.id, input.sessionToken);
     const record: Record<string, string | boolean | null> = {};
     if (input.displayName !== undefined) {
       const name = input.displayName.trim().replace(/[^A-Za-z0-9_]/g, '').slice(0, 24);

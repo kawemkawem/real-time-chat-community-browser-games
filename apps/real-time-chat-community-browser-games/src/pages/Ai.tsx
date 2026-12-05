@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { aiChat } from 'zitejs/api';
+import { aiChat } from '../lib/api';
 import { Send, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SHARK, errMsg } from '../lib/shared';

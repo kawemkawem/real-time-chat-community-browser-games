@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { applyMod, fail, getActiveMe, log, notify, setRole } from '../lib/server';
+import { applyMod, fail, getActiveMember, log, notify, setRole } from '../lib/server';
 
 export default createEndpoint({
   description: 'Staff moderation: mute, kick, ban, unban, unmute, or change a role',
-  authenticated: true,
   inputSchema: z.object({
+    sessionToken: z.string().optional(),
     targetId: z.string(),
     action: z.enum(['mute', 'unmute', 'ban', 'unban', 'kick', 'setRole', 'setSpecial']),
     reason: z.string().optional(),
@@ -15,7 +15,7 @@ export default createEndpoint({
   }),
   outputSchema: z.object({ message: z.string() }),
   execute: async ({ input, context }) => {
-    const me = await getActiveMe(context.user.id);
+    const me = await getActiveMember(context.user?.id, input.sessionToken);
     const target = await zite.profiles.findOne({ id: input.targetId });
     if (!target) fail('User not found.');
     if (input.action === 'setSpecial') {

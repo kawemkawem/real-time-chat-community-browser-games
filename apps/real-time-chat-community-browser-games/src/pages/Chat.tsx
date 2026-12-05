@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { poll, sendMessage, type PollOutputType } from 'zitejs/api';
+import { poll, sendMessage, type PollOutputType } from '../lib/api';
 import { toast } from 'sonner';
 import { Menu, Users } from 'lucide-react';
 import { Sheet, SheetContent } from '@project/components/ui/sheet';

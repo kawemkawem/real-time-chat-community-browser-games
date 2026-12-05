@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import { Pin, PinOff, Trash2, Flag, Bot, Reply, Clock, AlertCircle } from 'lucide-react';
-import { messageAction } from 'zitejs/api';
+import { messageAction } from '../../lib/api';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
 import type { ChatData, ProfileLite } from '../../pages/Chat';

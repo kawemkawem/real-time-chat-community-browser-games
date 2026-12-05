@@ -1,6 +1,7 @@
 import { zite } from 'zitejs/db';
 import { ZiteError } from 'zitejs/backend';
 import type { ProfilesRecordType } from 'zitejs/db';
+import { hashText } from './usernameAuth';
 
 export type Profile = ProfilesRecordType;
 export const ROLES = ['Owner', 'Co-Owner', 'Admin', 'Mod', 'Temp Mod', 'Member'] as const;
@@ -77,10 +78,27 @@ export async function getMe(userId: string, nameHint?: string): Promise<Profile>
   return me;
 }
 
-export async function getActiveMe(userId: string) {
-  const me = await getMe(userId);
+export async function resolveMember(userId?: string, sessionToken?: string, nameHint?: string): Promise<Profile> {
+  if (sessionToken) {
+    const tokenHash = await hashText(sessionToken);
+    const session = await zite.loginSessions.findOne({ filters: { tokenHash } });
+    if (session?.profileId && session.expiresAt && new Date(session.expiresAt).getTime() > Date.now()) {
+      const member = await zite.profiles.findOne({ id: session.profileId });
+      if (member) return member;
+    }
+  }
+  if (userId) return getMe(userId, nameHint);
+  return fail('Please sign in to continue.');
+}
+
+export async function getActiveMember(userId?: string, sessionToken?: string) {
+  const me = await resolveMember(userId, sessionToken);
   if (me.bannedUntil && new Date(me.bannedUntil) > new Date()) fail(`You are banned: ${me.banReason || 'no reason'}`);
   return me;
+}
+
+export async function getActiveMe(userId: string) {
+  return getActiveMember(userId);
 }
 
 export const findByName = async (token: string) => {
