@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Gamepad2, Home, MessageCircle, Coins, Trophy, ClipboardList, Settings, Plus, ScrollText, ShieldCheck } from 'lucide-react';
-import { Toaster } from '@project/components/ui/sonner';
 import { useAuth } from 'zitejs/auth';
 import { poll, getUsernameSession, siteUpdate } from '../lib/api';
 import { SHARK, rank } from '../lib/shared';
@@ -101,7 +100,6 @@ export default function Shell() {
           <p className="text-lg font-semibold">This site is about to update in {secondsLeft} seconds. Please hold on.</p>
         </div>
       </div>}
-      <Toaster position="bottom-right" />
     </div>
   );
 }

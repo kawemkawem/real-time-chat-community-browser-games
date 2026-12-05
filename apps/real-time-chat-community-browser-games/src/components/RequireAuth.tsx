@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { useAuth, logout } from 'zitejs/auth';
 import { logoutUsername, poll, updateProfile, type PollOutputType } from '../lib/api';
 import { Button } from '@project/components/ui/button';

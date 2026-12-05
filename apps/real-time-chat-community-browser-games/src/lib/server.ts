@@ -1,5 +1,5 @@
 import { zite } from 'zitejs/db';
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import type { ProfilesRecordType } from 'zitejs/db';
 import { hashText } from './usernameAuth';
 

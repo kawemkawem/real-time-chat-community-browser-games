@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { z } from 'zod';
+import { Link } from '@tanstack/react-router';
+import { z } from 'zod/v3';
 import { loginWithRedirect } from 'zitejs/auth';
 import { createUsernameAccount, loginUsername } from '../lib/api';
 import { Button } from '@project/components/ui/button';

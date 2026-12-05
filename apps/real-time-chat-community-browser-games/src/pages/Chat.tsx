@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { poll, sendMessage, type PollOutputType } from '../lib/api';
 import { toast } from 'sonner';
 import { Menu, Users } from 'lucide-react';
@@ -19,9 +19,10 @@ export type ChatData = PollOutputType;
 export type ProfileLite = ChatData['profiles'][number];
 
 export default function Chat() {
-  const [params, setParams] = useSearchParams();
-  const dmWith = params.get('dm') || undefined;
-  const groupId = params.get('group') || undefined;
+  const params = useSearch({ from: '/_app/chat' });
+  const navigate = useNavigate();
+  const dmWith = params.dm || undefined;
+  const groupId = params.group || undefined;
   const [historyLimit, setHistoryLimit] = useState(100);
   const [groupOpen, setGroupOpen] = useState(false);
   const [data, setData] = useState<ChatData | null>(null);
@@ -32,7 +33,7 @@ export default function Chat() {
   const [navOpen, setNavOpen] = useState(false);
   const [usersOpen, setUsersOpen] = useState(false);
   const active = useRef(true);
-  const channelId = params.get('channel') || (!dmWith && !groupId ? data?.channels[0]?.id : undefined);
+  const channelId = params.channel || (!dmWith && !groupId ? data?.channels[0]?.id : undefined);
   const key = dmWith ? `dm:${dmWith}` : groupId ? `group:${groupId}` : channelId ? `channel:${channelId}` : '';
   const target = useMemo(() => ({ channelId: dmWith || groupId ? undefined : channelId, dmWith, groupId }), [channelId, dmWith, groupId]);
 
@@ -102,8 +103,8 @@ export default function Chat() {
   };
   const discard = (id: string) => setPending((ps) => ps.filter((x) => x.tempId !== id));
 
-  const profiles = useMemo(() => new Map((data?.profiles || []).map((p) => [p.id, p])), [data?.profiles]);
-  const go = (p: { channel?: string; dm?: string; group?: string }) => { setParams(p.dm ? { dm: p.dm } : p.group ? { group: p.group } : { channel: p.channel! }); setNavOpen(false); };
+  const profiles = useMemo(() => new Map<string, ProfileLite>(((data?.profiles || []) as ProfileLite[]).map((p) => [p.id, p] as const)), [data?.profiles]);
+  const go = (p: { channel?: string; dm?: string; group?: string }) => { void navigate({ to: '/chat', search: p.dm ? { dm: p.dm } : p.group ? { group: p.group } : { channel: p.channel! } }); setNavOpen(false); };
 
   const real = cache[key] || [];
   const mine = data ? pending.filter((p) => p.key === key && !(p.status === 'sending' && isConfirmed(p, real, data.me.id))) : [];

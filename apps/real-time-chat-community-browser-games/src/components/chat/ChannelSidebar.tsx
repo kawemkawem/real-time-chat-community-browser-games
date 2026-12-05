@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useRouter } from '@tanstack/react-router';
 import { Bell, Hash, Lock, Pencil, Plus, Trash2, Megaphone, Shield } from 'lucide-react';
 import { channelAdmin, markNotifications } from '../../lib/api';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
@@ -129,6 +129,7 @@ export default function ChannelSidebar({ data, channelId, dmWith, groupId, profi
 }
 
 function Notifications({ data, refresh }: { data: ChatData; refresh: () => void }) {
+  const router = useRouter();
   const n = data.notifications;
   return (
     <Popover onOpenChange={(o) => { if (!o && n.length) markNotifications({ ids: n.map((x) => x.id) }).then(refresh); }}>
@@ -138,7 +139,7 @@ function Notifications({ data, refresh }: { data: ChatData; refresh: () => void 
       </PopoverTrigger>
       <PopoverContent className="w-72 p-2">
         {n.length === 0 ? <p className="p-3 text-center text-sm text-muted-foreground">All caught up 🦈</p> : n.map((x) => (
-          <Link key={x.id} to={x.link || '/chat'} className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary">{x.text}</Link>
+          <a key={x.id} href={x.link || '/chat'} onClick={(e) => { e.preventDefault(); router.history.push(x.link || '/chat'); }} className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary">{x.text}</a>
         ))}
       </PopoverContent>
     </Popover>

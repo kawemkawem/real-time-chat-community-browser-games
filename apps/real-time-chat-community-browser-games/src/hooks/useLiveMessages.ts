@@ -19,7 +19,7 @@ export function useLiveMessages(target: Target, key: string, getKnown: () => Msg
         const last = list[list.length - 1];
         const started = Date.now();
         try {
-          const s = liveMessages({ ...target, after: last?.created || undefined, knownIds: list.slice(-30).map((m) => m.id) });
+          const s = await liveMessages({ ...target, after: last?.created || undefined, knownIds: list.slice(-30).map((m) => m.id) });
           let buf = '';
           for await (const chunk of s) {
             if (stopped) break;
