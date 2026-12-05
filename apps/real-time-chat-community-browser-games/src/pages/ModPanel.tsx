@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Ban, Check, Copy, Search, ShieldCheck, Snowflake, Trash2 } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Copy, RefreshCw, Search, ShieldCheck, Snowflake, Trash2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
 import { Textarea } from '@project/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { channelAdmin, modAction, modPanel, poll, resetUsernamePassword, type PollOutputType } from '../lib/api';
+import { channelAdmin, modAction, modPanel, poll, resetUsernamePassword, siteUpdate, type PollOutputType } from '../lib/api';
 import { SHOP } from '../lib/catalog';
 import { errMsg, rank } from '../lib/shared';
 import { UserAvatar, RoleBadge, SpecialBadge } from '../components/chat/UserBits';
@@ -36,6 +36,7 @@ export default function ModPanel() {
   const [confirm, setConfirm] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
   const [resetPassword, setResetPassword] = useState('');
+  const [refreshBusy, setRefreshBusy] = useState(false);
 
   const load = async () => {
     const [state, panel] = await Promise.all([poll({}), modPanel({ action: 'overview' })]);
@@ -70,6 +71,13 @@ export default function ModPanel() {
       await load();
     } catch (error) { toast.error(errMsg(error)); } finally { setBusy(false); }
   };
+  const startSiteRefresh = async () => {
+    setRefreshBusy(true);
+    try {
+      const result = await siteUpdate({ action: 'force' });
+      toast.success(result.message || 'Refresh notice sent to visitors.');
+    } catch (error) { toast.error(errMsg(error)); } finally { setRefreshBusy(false); }
+  };
   const protectedAction = (action: Action) => <Button key={action} size="sm" variant={['ban', 'ipBan', 'deleteMessages'].includes(action) ? 'destructive' : 'outline'} disabled={busy} onClick={() => ['ban', 'ipBan', 'deleteMessages'].includes(action) ? setConfirm(action) : run(action)}>{({ warn: 'Warn', mute: 'Mute', unmute: 'Unmute', kick: 'Kick', ban: 'Ban', unban: 'Unban', deleteMessages: 'Delete recent messages', ipBan: 'IP/device ban' } as Record<string, string>)[action]}</Button>;
   const memberActions: Action[] = ['warn', 'mute', 'unmute', 'kick', 'deleteMessages'];
   if (level >= 3) memberActions.push('ban', 'unban', 'setRole');
@@ -92,7 +100,7 @@ export default function ModPanel() {
         {level >= 3 && <section className="rounded-2xl border bg-card/85 p-5"><h2 className="font-semibold">Channel access</h2><p className="mt-1 text-sm text-muted-foreground">Lock or reopen a chat channel.</p><div className="mt-3 flex gap-2"><select className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm" value={channelId} onChange={(e) => setChannelId(e.target.value)}><option value="">Choose channel</option>{data.channels.map((channel) => <option key={channel.id} value={channel.id}>{channel.name}{channel.locked ? ' · locked' : ''}</option>)}</select><Button variant="outline" disabled={!channelId || busy} onClick={async () => { const channel = data.channels.find((item) => item.id === channelId); try { await channelAdmin({ action: channel?.locked ? 'unlock' : 'lock', id: channelId }); toast.success(channel?.locked ? 'Channel unlocked.' : 'Channel locked.'); await load(); } catch (error) { toast.error(errMsg(error)); } }}>{data.channels.find((item) => item.id === channelId)?.locked ? 'Unlock' : 'Lock'}</Button></div></section>}
         {level >= 3 && <section className="rounded-2xl border bg-card/85 p-5"><h2 className="font-semibold">Word filter</h2><p className="mt-1 text-sm text-muted-foreground">New messages in channels, DMs and group chats are filtered, ignoring capitalization.</p><div className="mt-3 flex gap-2"><Input maxLength={100} value={phrase} onChange={(e) => setPhrase(e.target.value)} placeholder="Add a word or sentence" onKeyDown={(e) => e.key === 'Enter' && phrase.trim() && doFilter('addFilter')} /><Button disabled={!phrase.trim()} onClick={() => doFilter('addFilter')}>Add</Button></div><div className="mt-3 divide-y">{data.words.map((word) => <div key={word.id} className="flex items-center gap-3 py-2 text-sm"><span className="flex-1">{word.phrase}</span><span className="text-xs text-muted-foreground">{word.addedBy}</span><Button size="icon" variant="ghost" aria-label="Remove filter phrase" onClick={() => doFilter('removeFilter', word.id)}><Trash2 className="h-4 w-4"/></Button></div>)}</div></section>}
         {level >= 4 && data.bans.length > 0 && <section className="rounded-2xl border bg-card/85 p-5"><h2 className="font-semibold">IP/device bans</h2>{data.bans.map((ban) => <div key={ban.id} className="flex items-center gap-3 border-t py-2 text-sm"><span className="flex-1">{data.members.find((m) => m.id === ban.profileId)?.displayName || 'Member'} · {ban.reason || 'No reason'}</span><Button size="sm" variant="outline" onClick={() => run('unIpBan', { targetId: ban.id })}>Remove ban</Button></div>)}</section>}
-        {level >= 5 && <section className="rounded-2xl border bg-card/85 p-5"><h2 className="font-semibold">Owner server controls</h2><div className="mt-3 grid gap-3 sm:grid-cols-2"><div className="flex gap-2"><Button variant="destructive" onClick={() => setConfirm('lockdown')}><Ban className="mr-2 h-4 w-4"/>Lock all channels</Button><Button variant="outline" onClick={() => run('unlockAll')}><Check className="mr-2 h-4 w-4"/>Unlock all</Button></div><Button variant="outline" onClick={() => setConfirm('unbanAll')}>Unban everyone</Button><div className="sm:col-span-2"><Label>Post announcement to every channel</Label><div className="mt-1 flex gap-2"><Textarea value={announcement} onChange={(e) => setAnnouncement(e.target.value)} maxLength={1000} placeholder="Community announcement"/><Button disabled={!announcement.trim()} onClick={() => run('announce')}>Post</Button></div></div></div></section>}
+        {level >= 5 && <section className="rounded-2xl border bg-card/85 p-5"><h2 className="font-semibold">Owner server controls</h2><div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-secondary/40 p-4"><div><Label>Force site refresh</Label><p className="mt-1 text-xs text-muted-foreground">Visitors see a five-second countdown before their pages reload.</p></div><Button onClick={startSiteRefresh} disabled={refreshBusy}><RefreshCw className={`mr-2 h-4 w-4 ${refreshBusy ? 'animate-spin' : ''}`} />{refreshBusy ? 'Sending notice…' : 'Refresh everyone'}</Button></div><div className="mt-3 grid gap-3 sm:grid-cols-2"><div className="flex gap-2"><Button variant="destructive" onClick={() => setConfirm('lockdown')}><Ban className="mr-2 h-4 w-4"/>Lock all channels</Button><Button variant="outline" onClick={() => run('unlockAll')}><Check className="mr-2 h-4 w-4"/>Unlock all</Button></div><Button variant="outline" onClick={() => setConfirm('unbanAll')}>Unban everyone</Button><div className="sm:col-span-2"><Label>Post announcement to every channel</Label><div className="mt-1 flex gap-2"><Textarea value={announcement} onChange={(e) => setAnnouncement(e.target.value)} maxLength={1000} placeholder="Community announcement"/><Button disabled={!announcement.trim()} onClick={() => run('announce')}>Post</Button></div></div></div></section>}
       </div>
     </div>
     <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Confirm moderation action</AlertDialogTitle><AlertDialogDescription>{confirm === 'lockdown' ? 'This locks all channels until you unlock them.' : confirm === 'unbanAll' ? 'This will remove all account bans.' : confirm === 'clearChannel' ? `This deletes messages from ${data.channels.find((c) => c.id === channelId)?.name || 'the selected channel'}.` : confirm === 'ipBan' ? 'This bans the account and blocks its last recorded IP address and device. Shared networks can affect other people using that same IP.' : confirm === 'deleteMessages' ? `Delete the recent messages from ${target?.displayName}?` : `Ban ${target?.displayName}?`}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => confirm && run(confirm)}>{busy ? 'Working…' : 'Confirm'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>

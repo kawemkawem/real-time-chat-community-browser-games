@@ -21,6 +21,7 @@ import type { default as _ReportsEp } from '../src/api/reports';
 import type { default as _ResetUsernamePasswordEp } from '../src/api/resetUsernamePassword';
 import type { default as _RewardsEp } from '../src/api/rewards';
 import type { default as _SendMessageEp } from '../src/api/sendMessage';
+import type { default as _SiteUpdateEp } from '../src/api/siteUpdate';
 import type { default as _UpdateCredentialsEp } from '../src/api/updateCredentials';
 import type { default as _UpdateProfileEp } from '../src/api/updateProfile';
 
@@ -119,6 +120,11 @@ export type SendMessageInputType = NonNullable<_SendMessageCfg['inputSchema']> e
 export type SendMessageOutputType = Awaited<ReturnType<_SendMessageCfg['execute']>>;
 export const sendMessage = createCaller<SendMessageInputType, SendMessageOutputType>('sendMessage');
 
+type _SiteUpdateCfg = typeof _SiteUpdateEp;
+export type SiteUpdateInputType = NonNullable<_SiteUpdateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SiteUpdateCfg['execute']>[0]['input'];
+export type SiteUpdateOutputType = Awaited<ReturnType<_SiteUpdateCfg['execute']>>;
+export const siteUpdate = createCaller<SiteUpdateInputType, SiteUpdateOutputType>('siteUpdate');
+
 type _UpdateCredentialsCfg = typeof _UpdateCredentialsEp;
 export type UpdateCredentialsInputType = NonNullable<_UpdateCredentialsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_UpdateCredentialsCfg['execute']>[0]['input'];
 export type UpdateCredentialsOutputType = Awaited<ReturnType<_UpdateCredentialsCfg['execute']>>;
@@ -150,6 +156,7 @@ export const api = {
   resetUsernamePassword,
   rewards,
   sendMessage,
+  siteUpdate,
   updateCredentials,
   updateProfile,
 };

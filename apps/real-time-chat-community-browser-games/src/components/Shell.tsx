@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Gamepad2, Home, MessageCircle, Coins, Trophy, ClipboardList, Settings, Plus, ScrollText, ShieldCheck } from 'lucide-react';
 import { Toaster } from '@project/components/ui/sonner';
 import { useAuth } from 'zitejs/auth';
-import { poll, getUsernameSession } from '../lib/api';
+import { poll, getUsernameSession, siteUpdate } from '../lib/api';
 import { SHARK, rank } from '../lib/shared';
 
 const ITEMS = [
@@ -23,6 +23,8 @@ export default function Shell() {
   const [open, setOpen] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [snow, setSnow] = useState(true);
+  const [refreshAt, setRefreshAt] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(5);
   const loc = useLocation();
   const { user } = useAuth();
   const chat = loc.pathname.startsWith('/chat');
@@ -38,6 +40,33 @@ export default function Shell() {
     window.addEventListener('holiday-snow-change', onSnow);
     return () => window.removeEventListener('holiday-snow-change', onSnow);
   }, []);
+
+  useEffect(() => {
+    let stopped = false;
+    let timer: number | undefined;
+    const checkForUpdate = async () => {
+      try {
+        const update = await siteUpdate({ action: 'status' });
+        const time = update.refreshAt ? new Date(update.refreshAt).getTime() : 0;
+        if (!stopped && time > Date.now()) { setRefreshAt(time); return; }
+      } catch { /* retry on the next check */ }
+      if (!stopped) timer = window.setTimeout(checkForUpdate, 1000);
+    };
+    void checkForUpdate();
+    return () => { stopped = true; if (timer !== undefined) window.clearTimeout(timer); };
+  }, []);
+
+  useEffect(() => {
+    if (refreshAt === null) return;
+    const tick = () => {
+      const remaining = refreshAt - Date.now();
+      if (remaining <= 0) { window.location.reload(); return; }
+      setSecondsLeft(Math.min(5, Math.ceil(remaining / 1000)));
+    };
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [refreshAt]);
 
   useEffect(() => {
     let live = true;
@@ -66,6 +95,12 @@ export default function Shell() {
         </AnimatePresence>
         <motion.button animate={{ rotate: open ? 45 : 0 }} onClick={() => setOpen((o) => !o)} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_24px_hsl(0_76%_53%/0.45)]" aria-label="Menu"><Plus className="h-5 w-5" /></motion.button>
       </div>
+      {refreshAt !== null && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/85 p-5 backdrop-blur-sm" role="alertdialog" aria-live="assertive" aria-modal="true">
+        <div className="w-full max-w-sm rounded-2xl border bg-card p-7 text-center shadow-2xl">
+          <img src={SHARK} alt="Tralalero Tralala shark" className="shark-cutout mx-auto mb-4 h-28 w-36 object-contain" />
+          <p className="text-lg font-semibold">This site is about to update in {secondsLeft} seconds. Please hold on.</p>
+        </div>
+      </div>}
       <Toaster position="bottom-right" />
     </div>
   );

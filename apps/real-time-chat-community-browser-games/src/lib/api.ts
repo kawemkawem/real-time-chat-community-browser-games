@@ -2,7 +2,7 @@ import * as api from 'zitejs/api';
 import type {
   ApplicationsInputType, CasinoInputType, ChannelAdminInputType, CreateUsernameAccountInputType, GetProfileInputType, GroupsInputType,
   LiveMessagesInputType, LoginUsernameInputType, MarkNotificationsInputType, MessageActionInputType, ModActionInputType, ModPanelInputType,
-  PollInputType, ReportsInputType, ResetUsernamePasswordInputType, RewardsInputType, SendMessageInputType,
+  PollInputType, ReportsInputType, ResetUsernamePasswordInputType, RewardsInputType, SendMessageInputType, SiteUpdateInputType,
   UpdateCredentialsInputType, UpdateProfileInputType,
 } from 'zitejs/api';
 import { browserIdentity } from './browserIdentity';
@@ -26,6 +26,7 @@ export const reports = (input: ReportsInputType) => api.reports(withSession(inpu
 export const resetUsernamePassword = (input: ResetUsernamePasswordInputType) => api.resetUsernamePassword(withSession(input));
 export const rewards = (input: RewardsInputType) => api.rewards(withSession(input));
 export const sendMessage = (input: SendMessageInputType) => api.sendMessage(withSession(input));
+export const siteUpdate = (input: SiteUpdateInputType) => api.siteUpdate(withSession(input));
 export const updateCredentials = (input: UpdateCredentialsInputType) => api.updateCredentials(withSession(input));
 export const updateProfile = (input: UpdateProfileInputType) => api.updateProfile(withSession(input));
 export const createUsernameAccount = async (input: CreateUsernameAccountInputType) => api.createUsernameAccount(await withIdentity(input));

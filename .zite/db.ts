@@ -397,6 +397,23 @@ export type IpBansRecordInput = {
   bannedBy: string | null;
 };
 
+/** A record in the "Site Update Control" table, as it is read back. */
+export type SiteUpdateControlRecordType = {
+  id: string;
+  /** Primary field. "Key" */
+  key?: string;
+  /** "Refresh At". Date+time field (ISO 8601 timestamp), null when unset, date: "iso" format (e.g. 2024-01-15), time: 24h, timezone displayed to user */
+  refreshAt?: string;
+  triggeredBy?: string;
+};
+
+/** What you may write when creating or updating a record in the "Site Update Control" table. */
+export type SiteUpdateControlRecordInput = {
+  key: string | null;
+  refreshAt: string | Date | null;
+  triggeredBy: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -419,6 +436,7 @@ export const zite = {
   loginSessions: createTableClient<LoginSessionsRecordType, LoginSessionsRecordInput>('LoginSessions'), // "Login Sessions"
   filteredWords: createTableClient<FilteredWordsRecordType, FilteredWordsRecordInput>('FilteredWords'), // "Filtered Words"
   ipBans: createTableClient<IpBansRecordType, IpBansRecordInput>('IpBans'), // "IP Bans"
+  siteUpdateControl: createTableClient<SiteUpdateControlRecordType, SiteUpdateControlRecordInput>('SiteUpdateControl'), // "Site Update Control"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

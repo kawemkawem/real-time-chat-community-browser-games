@@ -1,0 +1,33 @@
+import { z } from 'zod';
+import { createEndpoint, ZiteError } from 'zitejs/backend';
+import { zite } from 'zitejs/db';
+import { getActiveMember } from '../lib/server';
+
+export default createEndpoint({
+  description: 'Lets the Owner notify visitors before a site-wide refresh',
+  inputSchema: z.object({ action: z.enum(['status', 'force']), sessionToken: z.string().optional() }),
+  outputSchema: z.object({ refreshAt: z.string().nullable(), message: z.string().optional() }),
+  execute: async ({ input, context }) => {
+    if (input.action === 'force') {
+      const me = await getActiveMember(context.user?.id, input.sessionToken);
+      if (me.role !== 'Owner') {
+        throw new ZiteError({ code: 'FORBIDDEN', message: 'Only the Owner can force a site refresh.', userFacingMessage: 'Only the Owner can force a site refresh.' });
+      }
+      const record = await zite.siteUpdateControl.findOne({ filters: { key: 'global-refresh' } });
+      if (record?.refreshAt && new Date(record.refreshAt).getTime() > Date.now()) {
+        throw new ZiteError({ code: 'BAD_REQUEST', message: 'A site refresh is already in progress.', userFacingMessage: 'A site refresh is already in progress.' });
+      }
+      const refreshAt = new Date(Date.now() + 6000).toISOString();
+      if (record) {
+        await zite.siteUpdateControl.update({ id: record.id, record: { refreshAt, triggeredBy: me.displayName || 'Owner' } });
+      } else {
+        await zite.siteUpdateControl.create({ record: { key: 'global-refresh', refreshAt, triggeredBy: me.displayName || 'Owner' } });
+      }
+      return { refreshAt, message: 'Refresh notice sent to visitors.' };
+    }
+
+    const record = await zite.siteUpdateControl.findOne({ filters: { key: 'global-refresh' } });
+    const refreshAt = record?.refreshAt;
+    return { refreshAt: refreshAt && new Date(refreshAt).getTime() > Date.now() ? refreshAt : null };
+  },
+});

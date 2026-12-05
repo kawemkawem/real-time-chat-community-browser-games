@@ -1078,6 +1078,46 @@
           }
         }
       ]
+    },
+    {
+      "id": "tk5gniCbAdx",
+      "sdkName": "siteUpdateControl",
+      "name": "Site Update Control",
+      "primaryFieldId": "frGMYpirMY8",
+      "fields": [
+        {
+          "id": "frGMYpirMY8",
+          "sdkName": "key",
+          "definition": {
+            "name": "Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgxrKenY8kQ",
+          "sdkName": "refreshAt",
+          "definition": {
+            "name": "Refresh At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "iso",
+              "timeFormat": "24h",
+              "displayTimeZone": true
+            }
+          }
+        },
+        {
+          "id": "fmfHspundMg",
+          "sdkName": "triggeredBy",
+          "definition": {
+            "name": "Triggered By",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
     }
   ]
 }
