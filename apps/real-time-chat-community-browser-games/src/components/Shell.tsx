@@ -3,7 +3,8 @@ import { Link, Outlet, useLocation } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Gamepad2, Home, MessageCircle, Coins, Trophy, ClipboardList, Settings, Plus, ScrollText, ShieldCheck } from 'lucide-react';
 import { useAuth } from 'zitejs/auth';
-import { poll, getUsernameSession, siteUpdate } from '../lib/api';
+import { poll, getUsernameSession } from '../lib/api';
+import { getSiteUpdateStatus } from '../functions/siteUpdate.functions';
 import { SHARK, rank } from '../lib/shared';
 
 const ITEMS = [
@@ -18,11 +19,11 @@ const ITEMS = [
   { to: '/ai', label: 'Speak to AI', icon: Bot },
 ];
 
-export default function Shell() {
+export default function Shell({ initialRefreshAt }: { initialRefreshAt: string | null }) {
   const [open, setOpen] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [snow, setSnow] = useState(true);
-  const [refreshAt, setRefreshAt] = useState<number | null>(null);
+  const [refreshAt, setRefreshAt] = useState<number | null>(() => initialRefreshAt ? new Date(initialRefreshAt).getTime() : null);
   const [secondsLeft, setSecondsLeft] = useState(5);
   const loc = useLocation();
   const { user } = useAuth();
@@ -41,19 +42,20 @@ export default function Shell() {
   }, []);
 
   useEffect(() => {
+    if (initialRefreshAt) return;
     let stopped = false;
     let timer: number | undefined;
     const checkForUpdate = async () => {
       try {
-        const update = await siteUpdate({ action: 'status' });
+        const update = await getSiteUpdateStatus();
         const time = update.refreshAt ? new Date(update.refreshAt).getTime() : 0;
         if (!stopped && time > Date.now()) { setRefreshAt(time); return; }
       } catch { /* retry on the next check */ }
       if (!stopped) timer = window.setTimeout(checkForUpdate, 1000);
     };
-    void checkForUpdate();
+    timer = window.setTimeout(checkForUpdate, 1000);
     return () => { stopped = true; if (timer !== undefined) window.clearTimeout(timer); };
-  }, []);
+  }, [initialRefreshAt]);
 
   useEffect(() => {
     if (refreshAt === null) return;

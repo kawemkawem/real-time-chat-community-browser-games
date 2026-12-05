@@ -32,4 +32,14 @@ export const siteUpdate = publicFn({
     return { refreshAt: refreshAt && new Date(refreshAt).getTime() > Date.now() ? refreshAt : null };
   });
 
+// Read-only status for route loaders; siteUpdate remains POST because its force action writes a refresh request.
+export const getSiteUpdateStatus = publicFn({
+  method: 'GET',
+  description: 'Returns whether a site-wide refresh is in progress',
+}).handler(async () => {
+  const record = await zite.siteUpdateControl.findOne({ filters: { key: 'global-refresh' } });
+  const refreshAt = record?.refreshAt;
+  return { refreshAt: refreshAt && new Date(refreshAt).getTime() > Date.now() ? refreshAt : null };
+});
+
 export type SiteUpdateInputType = NonNullable<Parameters<typeof siteUpdate>[0]>['data'];

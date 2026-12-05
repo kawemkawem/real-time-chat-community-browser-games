@@ -9,8 +9,12 @@ export default function Snake() {
   const [food, setFood] = useState<P>([5, 5]);
   const [over, setOver] = useState(false);
   const [running, setRunning] = useState(false);
+  const [best, setBest] = useState(0);
   const dir = useRef<P>([1, 0]);
-  const best = Number(localStorage.getItem('snake-best') || 0);
+
+  useEffect(() => {
+    setBest(Number(localStorage.getItem('snake-best') || 0));
+  }, []);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -29,7 +33,7 @@ export default function Snake() {
         const h: P = [(s[0][0] + dir.current[0] + N) % N, (s[0][1] + dir.current[1] + N) % N];
         if (s.some(([x, y]) => x === h[0] && y === h[1])) {
           setOver(true);
-          if (s.length - 1 > best) localStorage.setItem('snake-best', String(s.length - 1));
+          if (s.length - 1 > best) { localStorage.setItem('snake-best', String(s.length - 1)); setBest(s.length - 1); }
           return s;
         }
         const ate = h[0] === food[0] && h[1] === food[1];
