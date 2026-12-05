@@ -4,7 +4,7 @@ import { zite } from 'zitejs/db';
 import { fail, resolveMember, isStaff } from '../lib/server';
 
 const WINDOW_MS = 25000;
-const TICK_MS = 300;
+const TICK_MS = 100;
 
 export default createEndpoint({
   description: 'Streams new messages in the open channel, DM or group as they arrive',

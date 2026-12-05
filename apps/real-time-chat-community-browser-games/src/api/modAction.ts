@@ -19,13 +19,24 @@ export default createEndpoint({
     const target = await zite.profiles.findOne({ id: input.targetId });
     if (!target) fail('User not found.');
     if (input.action === 'setSpecial') {
-      if (me.role !== 'Owner') fail('Only the Owner can give Content Creator.');
-      const on = !target!.specialRole;
-      await zite.profiles.update({ id: target!.id, record: { specialRole: on ? 'Content Creator' : null } });
-      const msg = `🎬 **${target!.displayName}** ${on ? 'is now a Content Creator' : 'is no longer a Content Creator'} — set by ${me.displayName}`;
+      if (me.role !== 'Owner') fail('Only the Owner can assign community badges.');
+      if (target!.id === me.id) fail('You cannot change your own community badge.');
+      const allowed = ['Tester', 'Beta Tester', 'OG', 'Trusted', 'Content Creator'];
+      const specialRole = input.role && allowed.includes(input.role) ? input.role : null;
+      if (input.role && !specialRole) fail('Choose a valid community badge.');
+      if (specialRole === 'Trusted' && rank(target!.role) > 0) fail('Trusted can only be assigned to regular members.');
+      await zite.profiles.update({ id: target!.id, record: { specialRole } });
+      const msg = specialRole
+        ? `🏷️ **${target!.displayName}** is now **${specialRole}** — set by ${me.displayName}`
+        : `🏷️ **${target!.displayName}**'s community badge was removed — set by ${me.displayName}`;
       await log(msg);
-      await notify([target!.id], on ? 'You were given the 🎬 Content Creator role!' : 'Your Content Creator role was removed', '/chat');
+      await notify([target!.id], specialRole ? `You were given the ${specialRole} community badge.` : 'Your community badge was removed.', '/chat');
       return { message: msg };
+    }
+    if (me.specialRole === 'Trusted' && rank(me.role) === 0) {
+      if (input.action !== 'mute') fail('Trusted members can only mute.');
+      if (rank(target!.role) > 0) fail('Trusted members can only mute regular members.');
+      if (!Number.isInteger(input.minutes) || (input.minutes || 0) < 1 || (input.minutes || 0) > 10) fail('Trusted members can mute for 1–10 minutes only.');
     }
     if (input.action === 'setRole') return { message: await setRole(me, target!, input.role || 'Member', input.minutes) };
     if ((input.action === 'ban' || input.action === 'unban') && rank(me.role) < 3) fail('Only Admins and above can ban or unban members.');

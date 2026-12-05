@@ -121,8 +121,15 @@ export async function applyMod(
   minutes: number | undefined,
   reason: string,
 ) {
-  if (!isStaff(me)) fail('Only staff can do that.');
-  if (rank(target.role) >= rank(me.role)) fail('You can only moderate users below your role.');
+  const trusted = me.specialRole === 'Trusted' && !isStaff(me);
+  if (trusted) {
+    if (action !== 'mute') fail('Trusted members can only mute.');
+    if (rank(target.role) > 0) fail('Trusted members can only mute regular members.');
+    if (!Number.isInteger(minutes) || (minutes || 0) < 1 || (minutes || 0) > 10) fail('Trusted members can mute for 1–10 minutes only.');
+  } else {
+    if (!isStaff(me)) fail('Only staff can do that.');
+    if (rank(target.role) >= rank(me.role)) fail('You can only moderate users below your role.');
+  }
   const until = minutes ? new Date(Date.now() + minutes * 60000).toISOString() : new Date(Date.now() + 100 * 365 * 86400000).toISOString();
   const dur = minutes ? `${minutes}m` : 'permanent';
   let text = '';

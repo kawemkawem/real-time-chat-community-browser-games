@@ -27,7 +27,7 @@ export default createEndpoint({
     if (input.action === 'overview') {
       requireRank(1);
       const [{ records: members }, { records: words }, { records: bans }] = await Promise.all([
-        zite.profiles.findAll({ limit: 2000, fields: ['id', 'displayName', 'role', 'coins', 'username', 'avatarUrl', 'decoration', 'bannedUntil', 'mutedUntil'] }),
+        zite.profiles.findAll({ limit: 2000, fields: ['id', 'displayName', 'role', 'coins', 'username', 'avatarUrl', 'decoration', 'specialRole', 'bannedUntil', 'mutedUntil'] }),
         rankMe >= 3 ? zite.filteredWords.findAll({ sort: [{ field: 'phrase', direction: 'asc' }], limit: 500 }) : Promise.resolve({ records: [] }),
         rankMe >= 4 ? zite.ipBans.findAll({ sort: [{ field: 'created', direction: 'desc' }], limit: 200 }) : Promise.resolve({ records: [] }),
       ]);

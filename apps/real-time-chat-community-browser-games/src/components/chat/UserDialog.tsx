@@ -18,16 +18,18 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   const [reason, setReason] = useState('');
   const [minutes, setMinutes] = useState('');
   const [role, setRole] = useState<string>('');
+  const [badgeRole, setBadgeRole] = useState('');
   const [reporting, setReporting] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmBan, setConfirmBan] = useState(false);
-  const load = () => getProfile({ id }).then((r) => { setP(r); setRole(r.role || 'Member'); }).catch((e) => toast.error(errMsg(e)));
+  const load = () => getProfile({ id }).then((r) => { setP(r); setRole(r.role || 'Member'); setBadgeRole(r.specialRole || ''); }).catch((e) => toast.error(errMsg(e)));
   useEffect(() => { load(); }, [id]);
 
   const myRank = rank(me.role);
   const self = id === me.id;
   const canMod = !self && p && myRank >= 1 && rank(p.role) < myRank;
+  const canTrustedMute = !self && p && me.specialRole === 'Trusted' && myRank === 0 && rank(p.role) === 0;
   const canRole = !self && p && myRank >= 3 && (rank(p.role) < myRank || me.role === 'Owner');
   const canReset = Boolean(!self && p?.username && myRank >= 3 && rank(p.role) < myRank);
   const isBlocked = blocked.includes(id);
@@ -38,7 +40,7 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   };
 
   const mod = async (action: 'mute' | 'unmute' | 'ban' | 'unban' | 'kick' | 'setRole' | 'setSpecial') => {
-    try { const r = await modAction({ targetId: id, action, reason, minutes: mins, role }); toast.success(r.message.replace(/\*\*/g, '')); load(); refresh(); }
+    try { const r = await modAction({ targetId: id, action, reason, minutes: mins, role: action === 'setSpecial' ? badgeRole : role }); toast.success(r.message.replace(/\*\*/g, '')); load(); refresh(); }
     catch (e) { toast.error(errMsg(e)); }
   };
 
@@ -64,25 +66,35 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
                   <Button size="sm" variant="outline" onClick={() => setReporting(true)}><Flag className="mr-1 h-4 w-4" />Report</Button>
                 </div>
               )}
-              {canMod && (
+              {(canMod || canTrustedMute) && (
                 <div className="mt-5 space-y-2 rounded-xl border bg-secondary/40 p-3">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Moderation</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{canTrustedMute ? 'Trusted moderation · mute only' : 'Moderation'}</div>
                   <div className="flex gap-2">
                     <Input placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-                    <Input placeholder="Minutes" className="w-24" type="number" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+                    <Input placeholder="Minutes" className="w-24" type="number" min={canTrustedMute ? 1 : undefined} max={canTrustedMute ? 10 : undefined} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="secondary" onClick={() => mod('mute')}>Mute</Button>
-                    <Button size="sm" variant="secondary" onClick={() => mod('unmute')}>Unmute</Button>
-                    <Button size="sm" variant="secondary" onClick={() => mod('kick')}>Kick</Button>
-                    {myRank >= 3 && <Button size="sm" variant="destructive" onClick={() => setConfirmBan(true)}>Ban</Button>}
-                    {myRank >= 3 && <Button size="sm" variant="outline" onClick={() => mod('unban')}>Unban</Button>}
+                    {canMod && <>
+                      <Button size="sm" variant="secondary" onClick={() => mod('unmute')}>Unmute</Button>
+                      <Button size="sm" variant="secondary" onClick={() => mod('kick')}>Kick</Button>
+                      {myRank >= 3 && <Button size="sm" variant="destructive" onClick={() => setConfirmBan(true)}>Ban</Button>}
+                      {myRank >= 3 && <Button size="sm" variant="outline" onClick={() => mod('unban')}>Unban</Button>}
+                    </>}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Leave minutes empty for permanent. Kick = 5 minute timeout.</p>
+                  <p className="text-[11px] text-muted-foreground">{canTrustedMute ? 'Trusted members can mute regular members for 1–10 minutes only.' : 'Leave minutes empty for a permanent mute. Kick = 5 minute timeout.'}</p>
                 </div>
               )}
               {me.role === 'Owner' && !self && (
-                <Button size="sm" variant="outline" className="mt-3" onClick={() => mod('setSpecial')}>🎬 {p.specialRole ? 'Remove' : 'Give'} Content Creator</Button>
+                <div className="mt-3 space-y-2 rounded-xl border bg-secondary/40 p-3">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Community badge</div>
+                  <div className="flex gap-2">
+                    <select className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm" value={badgeRole} onChange={(e) => setBadgeRole(e.target.value)}>
+                      <option value="">No badge</option>{['Tester', 'Beta Tester', 'OG', 'Trusted', 'Content Creator'].map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                    <Button size="sm" onClick={() => mod('setSpecial')}>{badgeRole ? 'Set badge' : 'Remove badge'}</Button>
+                  </div>
+                </div>
               )}
               {canReset && <div className="mt-3 rounded-xl border bg-secondary/40 p-3">
                 <Button size="sm" variant="outline" onClick={() => setConfirmReset(true)}>Reset username password</Button>

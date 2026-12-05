@@ -27,7 +27,9 @@ export function ShopBadge({ name }: { name?: string }) {
 
 export function SpecialBadge({ role }: { role?: string }) {
   if (!role) return null;
-  return <span className="rounded-md border-2 border-red-500/80 bg-gradient-to-r from-red-600/30 to-purple-600/30 px-1.5 py-px text-[10px] font-bold text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.5)]">🎬 {role}</span>;
+  if (role === 'Trusted') return <span className="rounded-md border border-emerald-400/50 bg-emerald-500/15 px-1.5 py-px text-[10px] font-bold text-emerald-200">✓ Trusted</span>;
+  const labels: Record<string, string> = { Tester: '🧪 Tester', 'Beta Tester': '🔬 Beta Tester', OG: '⭐ OG', 'Content Creator': '🎬 Content Creator' };
+  return <span className="rounded-md border border-sky-400/40 bg-sky-500/10 px-1.5 py-px text-[10px] font-bold text-sky-200">{labels[role] || role}</span>;
 }
 
 export function RoleBadge({ role }: { role?: string }) {

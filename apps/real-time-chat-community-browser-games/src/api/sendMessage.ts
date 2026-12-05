@@ -76,7 +76,7 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
     case '/buy': return reply(await G.buy(me, args[0] || ''));
     case '/steal': return reply(await steal(me, await target()));
     case '/ban': { if (rank(me.role) < 3) fail('Only Admins and above can ban members.'); const t = await target(); const d = parseDur(); return reply(await applyMod(me, t, 'ban', d.minutes, d.reason)); }
-    case '/mute': { needStaff(); const t = await target(); const d = parseDur(); return reply(await applyMod(me, t, 'mute', d.minutes, d.reason)); }
+    case '/mute': { if (!isStaff(me) && me.specialRole !== 'Trusted') fail('That command is staff-only.'); const t = await target(); const d = parseDur(); return reply(await applyMod(me, t, 'mute', d.minutes, d.reason)); }
     case '/kick': { needStaff(); const t = await target(); return reply(await applyMod(me, t, 'kick', undefined, args.slice(1).join(' '))); }
     case '/unban': { if (rank(me.role) < 3) fail('Only Admins and above can unban members.'); const t = await target(); return reply(await applyMod(me, t, 'unban', undefined, '')); }
     case '/unmute': { needStaff(); const t = await target(); return reply(await applyMod(me, t, 'unmute', undefined, '')); }
