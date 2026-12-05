@@ -131,6 +131,8 @@ export type ProfilesRecordType = {
   failedLogins?: number;
   /** "Login Locked Until". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   loginLockedUntil?: string;
+  lastIp?: string;
+  deviceId?: string;
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
@@ -167,6 +169,8 @@ export type ProfilesRecordInput = {
   passwordSalt: string | null;
   failedLogins: string | number | null;
   loginLockedUntil: string | Date | null;
+  lastIp: string | null;
+  deviceId: string | null;
 };
 
 /** A record in the "Channels" table, as it is read back. */
@@ -355,6 +359,44 @@ export type LoginSessionsRecordInput = {
   expiresAt: string | Date | null;
 };
 
+/** A record in the "Filtered Words" table, as it is read back. */
+export type FilteredWordsRecordType = {
+  id: string;
+  /** Primary field. "Phrase" */
+  phrase?: string;
+  addedBy?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Filtered Words" table. */
+export type FilteredWordsRecordInput = {
+  phrase: string | null;
+  addedBy: string | null;
+};
+
+/** A record in the "IP Bans" table, as it is read back. */
+export type IpBansRecordType = {
+  id: string;
+  /** Primary field. "IP Address" */
+  ipAddress?: string;
+  deviceId?: string;
+  profileId?: string;
+  reason?: string;
+  bannedBy?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "IP Bans" table. */
+export type IpBansRecordInput = {
+  ipAddress: string | null;
+  deviceId: string | null;
+  profileId: string | null;
+  reason: string | null;
+  bannedBy: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -375,6 +417,8 @@ export const zite = {
   trivia: createTableClient<TriviaRecordType, TriviaRecordInput>('Trivia'), // "Trivia"
   groupChats: createTableClient<GroupChatsRecordType, GroupChatsRecordInput>('GroupChats'), // "Group Chats"
   loginSessions: createTableClient<LoginSessionsRecordType, LoginSessionsRecordInput>('LoginSessions'), // "Login Sessions"
+  filteredWords: createTableClient<FilteredWordsRecordType, FilteredWordsRecordInput>('FilteredWords'), // "Filtered Words"
+  ipBans: createTableClient<IpBansRecordType, IpBansRecordInput>('IpBans'), // "IP Bans"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

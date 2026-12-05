@@ -38,7 +38,7 @@ export default function Shop({ me, busy, play }: { me: PollOutputType['me'] | nu
 
   return (
     <div className="rounded-2xl border bg-card/80 p-5">
-      <h3 className="text-lg font-semibold">🛒 Shop</h3>
+      <h3 className="text-lg font-semibold">🛒 Shop <span className="ml-1 text-sm text-primary">🎄 Holiday collection</span></h3>
       <p className="mb-4 text-sm text-muted-foreground">Buy roles, avatar decorations and name colors. Equip one of each — they show in chat and on your profile.</p>
       <Tabs defaultValue="role">
         <TabsList><TabsTrigger value="role">Roles</TabsTrigger><TabsTrigger value="decoration">Decorations</TabsTrigger><TabsTrigger value="color">Name colors</TabsTrigger></TabsList>

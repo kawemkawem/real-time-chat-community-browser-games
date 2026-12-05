@@ -21,6 +21,7 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
   const [reporting, setReporting] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmBan, setConfirmBan] = useState(false);
   const load = () => getProfile({ id }).then((r) => { setP(r); setRole(r.role || 'Member'); }).catch((e) => toast.error(errMsg(e)));
   useEffect(() => { load(); }, [id]);
 
@@ -74,8 +75,8 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
                     <Button size="sm" variant="secondary" onClick={() => mod('mute')}>Mute</Button>
                     <Button size="sm" variant="secondary" onClick={() => mod('unmute')}>Unmute</Button>
                     <Button size="sm" variant="secondary" onClick={() => mod('kick')}>Kick</Button>
-                    <Button size="sm" variant="destructive" onClick={() => mod('ban')}>Ban</Button>
-                    <Button size="sm" variant="outline" onClick={() => mod('unban')}>Unban</Button>
+                    {myRank >= 3 && <Button size="sm" variant="destructive" onClick={() => setConfirmBan(true)}>Ban</Button>}
+                    {myRank >= 3 && <Button size="sm" variant="outline" onClick={() => mod('unban')}>Unban</Button>}
                   </div>
                   <p className="text-[11px] text-muted-foreground">Leave minutes empty for permanent. Kick = 5 minute timeout.</p>
                 </div>
@@ -105,6 +106,9 @@ export default function UserDialog({ id, me, blocked, onClose, onDm, refresh }: 
         )}
         {reporting && <ReportDialog targetId={id} onClose={() => setReporting(false)} />}
       </DialogContent>
+      <AlertDialog open={confirmBan} onOpenChange={setConfirmBan}>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Ban {p?.displayName}?</AlertDialogTitle><AlertDialogDescription>{reason || 'No reason entered.'} {minutes ? `Duration: ${minutes} minutes.` : 'Without a duration, the ban is permanent.'}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirmBan(false); void mod('ban'); }}>Ban member</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Reset {p?.username}’s password?</AlertDialogTitle><AlertDialogDescription>This signs them out on all devices and creates a temporary password. You’ll need to share it with them privately.</AlertDialogDescription></AlertDialogHeader>

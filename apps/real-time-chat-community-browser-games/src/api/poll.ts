@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { ensureChannels, resolveMember, isStaff, today, visitPatch } from '../lib/server';
+import { assertIdentityNotBanned, ensureChannels, resolveMember, isStaff, today, visitPatch } from '../lib/server';
 import { safeProfile } from '../lib/usernameAuth';
 
 export default createEndpoint({
   description: 'Returns live chat state: channels, groups, messages, users, DMs and notifications',
   inputSchema: z.object({
     sessionToken: z.string().optional(),
+    ipAddress: z.string().optional(),
+    deviceId: z.string().optional(),
     channelId: z.string().optional(),
     dmWith: z.string().optional(),
     groupId: z.string().optional(),
@@ -16,9 +18,12 @@ export default createEndpoint({
   }),
   outputSchema: z.any(),
   execute: async ({ input, context }) => {
+    await assertIdentityNotBanned(input.ipAddress, input.deviceId);
     const me = await resolveMember(context.user?.id, input.sessionToken, context.user?.firstName || context.user?.email?.split('@')[0]);
     const now = Date.now();
     const patch: Record<string, string | number> = { ...visitPatch(me) };
+    if (input.ipAddress && me.lastIp !== input.ipAddress) patch.lastIp = input.ipAddress;
+    if (input.deviceId && me.deviceId !== input.deviceId) patch.deviceId = input.deviceId;
     if (!me.lastSeen || now - new Date(me.lastSeen).getTime() > 15000) patch.lastSeen = new Date().toISOString();
     if (input.active && (!me.lastActive || now - new Date(me.lastActive).getTime() > 30000)) patch.lastActive = new Date().toISOString();
     if (Object.keys(patch).length) await zite.profiles.update({ id: me.id, record: patch });

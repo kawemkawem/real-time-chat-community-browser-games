@@ -10,6 +10,7 @@ import Settings from './pages/Settings';
 import Casino from './pages/Casino';
 import Leaderboard from './pages/Leaderboard';
 import Applications from './pages/Applications';
+import ModPanel from './pages/ModPanel';
 
 const auth = (el: React.ReactElement) => <RequireAuth>{el}</RequireAuth>;
 
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/leaderboard" element={auth(<Leaderboard />)} />
           <Route path="/applications" element={auth(<Applications />)} />
           <Route path="/staff" element={auth(<Applications />)} />
+          <Route path="/mod" element={auth(<ModPanel />)} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

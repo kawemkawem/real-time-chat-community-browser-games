@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { applyMod, fail, getActiveMember, log, notify, setRole } from '../lib/server';
+import { applyMod, fail, getActiveMember, log, notify, rank, setRole } from '../lib/server';
 
 export default createEndpoint({
   description: 'Staff moderation: mute, kick, ban, unban, unmute, or change a role',
@@ -28,6 +28,7 @@ export default createEndpoint({
       return { message: msg };
     }
     if (input.action === 'setRole') return { message: await setRole(me, target!, input.role || 'Member', input.minutes) };
+    if ((input.action === 'ban' || input.action === 'unban') && rank(me.role) < 3) fail('Only Admins and above can ban or unban members.');
     return { message: await applyMod(me, target!, input.action, input.minutes, input.reason || '') };
   },
 });

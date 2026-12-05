@@ -15,6 +15,17 @@ async function bot(channelId: string | undefined, dmKey: string | undefined, con
 
 const FALLBACK = ['Tralalero tralala! 🦈👟', 'Sì sì, I hear you amico! 🌊', 'Running on my Nikes, be right back 👟💨', 'Brainrot level: maximum 🧠'];
 
+async function filterContent(text: string) {
+  const { records } = await zite.filteredWords.findAll({ limit: 2000, fields: ['phrase'] });
+  const phrases = records.map((row) => row.phrase?.trim()).filter((phrase): phrase is string => Boolean(phrase)).sort((a, b) => b.length - a.length);
+  return phrases.reduce((result, phrase) => {
+    const escaped = [...phrase].map((char) => '.^$*+?()[]{}|\\'.includes(char) ? String.fromCharCode(92) + char : char).join('');
+    const left = /^[a-z0-9_]/i.test(phrase) ? '(^|[^a-z0-9_])' : '()';
+    const right = /[a-z0-9_]$/i.test(phrase) ? '(?=$|[^a-z0-9_])' : '';
+    const regex = new RegExp(`${left}(${escaped})${right}`, 'gi');
+    return result.replace(regex, (_match, prefix: string, matched: string) => `${prefix}${[...matched].map((char) => char.trim() ? '*' : char).join('')}`);
+  }, text);
+}
 async function botReply(name: string, content: string, where: { channelId?: string; groupId?: string }, replyToId: string, channelName: string) {
   const post = (text: string) => zite.messages.create({ record: { content: `@${name} ${text}`, channelId: where.channelId || null, groupId: where.groupId || null, isBot: true, authorId: 'bot', replyToId } });
   const rec = await zite.aiChats.create({ record: { prompt: `You are TBot, the friendly robot chat bot in #${channelName}. ${name} pinged you. Reply briefly. User: ${content.slice(0, 800)}`, userId: null } });
@@ -64,9 +75,11 @@ async function runCommand(me: Profile, raw: string, channelId?: string, dmKey?: 
     case '/shop': return reply(G.shopText());
     case '/buy': return reply(await G.buy(me, args[0] || ''));
     case '/steal': return reply(await steal(me, await target()));
-    case '/ban': case '/mute': { needStaff(); const t = await target(); const d = parseDur(); const txt = await applyMod(me, t, cmd.slice(1) as 'ban', d.minutes, d.reason); return reply(txt); }
+    case '/ban': { if (rank(me.role) < 3) fail('Only Admins and above can ban members.'); const t = await target(); const d = parseDur(); return reply(await applyMod(me, t, 'ban', d.minutes, d.reason)); }
+    case '/mute': { needStaff(); const t = await target(); const d = parseDur(); return reply(await applyMod(me, t, 'mute', d.minutes, d.reason)); }
     case '/kick': { needStaff(); const t = await target(); return reply(await applyMod(me, t, 'kick', undefined, args.slice(1).join(' '))); }
-    case '/unban': case '/unmute': { needStaff(); const t = await target(); return reply(await applyMod(me, t, cmd.slice(1) as 'unban', undefined, '')); }
+    case '/unban': { if (rank(me.role) < 3) fail('Only Admins and above can unban members.'); const t = await target(); return reply(await applyMod(me, t, 'unban', undefined, '')); }
+    case '/unmute': { needStaff(); const t = await target(); return reply(await applyMod(me, t, 'unmute', undefined, '')); }
     case '/lock': case '/unlock': {
       if (rank(me.role) < 3) fail('Only Admins and above can lock chat.');
       if (!channelId) fail('Use this in a channel.');
@@ -113,7 +126,7 @@ export default createEndpoint({
   outputSchema: z.object({ ok: z.boolean() }),
   execute: async ({ input, context }) => {
     const me = await getActiveMember(context.user?.id, input.sessionToken);
-    const content = input.content.trim();
+    const content = await filterContent(input.content.trim());
     if (!content && !input.imageUrl) fail('Message is empty.');
     if (me.mutedUntil && new Date(me.mutedUntil) > new Date()) fail(`You are muted until ${new Date(me.mutedUntil).toLocaleString()}.`);
     await zite.profiles.update({ id: me.id, record: { lastActive: new Date().toISOString(), lastSeen: new Date().toISOString() } });

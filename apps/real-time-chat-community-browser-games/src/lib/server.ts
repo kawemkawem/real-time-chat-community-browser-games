@@ -15,6 +15,13 @@ export const fail = (msg: string): never => {
   throw new ZiteError({ code: 'BAD_REQUEST', message: msg, userFacingMessage: msg });
 };
 
+export async function assertIdentityNotBanned(ipAddress?: string, deviceId?: string) {
+  if (!ipAddress && !deviceId) return;
+  const { records } = await zite.ipBans.findAll({ limit: 2000, fields: ['ipAddress', 'deviceId'] });
+  const blocked = records.some((ban) => (deviceId && ban.deviceId === deviceId) || (ipAddress && ban.ipAddress === ipAddress));
+  if (blocked) fail('Access blocked: this network or device has been banned from the community.');
+}
+
 const DEFAULT_CHANNELS = [
   { name: 'rules', staffPostOnly: true, staffViewOnly: false, position: 1 },
   { name: 'announcements', staffPostOnly: true, staffViewOnly: false, position: 2 },

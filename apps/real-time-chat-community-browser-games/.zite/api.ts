@@ -15,6 +15,7 @@ import type { default as _LogoutUsernameEp } from '../src/api/logoutUsername';
 import type { default as _MarkNotificationsEp } from '../src/api/markNotifications';
 import type { default as _MessageActionEp } from '../src/api/messageAction';
 import type { default as _ModActionEp } from '../src/api/modAction';
+import type { default as _ModPanelEp } from '../src/api/modPanel';
 import type { default as _PollEp } from '../src/api/poll';
 import type { default as _ReportsEp } from '../src/api/reports';
 import type { default as _ResetUsernamePasswordEp } from '../src/api/resetUsernamePassword';
@@ -88,6 +89,11 @@ export type ModActionInputType = NonNullable<_ModActionCfg['inputSchema']> exten
 export type ModActionOutputType = Awaited<ReturnType<_ModActionCfg['execute']>>;
 export const modAction = createCaller<ModActionInputType, ModActionOutputType>('modAction');
 
+type _ModPanelCfg = typeof _ModPanelEp;
+export type ModPanelInputType = NonNullable<_ModPanelCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ModPanelCfg['execute']>[0]['input'];
+export type ModPanelOutputType = Awaited<ReturnType<_ModPanelCfg['execute']>>;
+export const modPanel = createCaller<ModPanelInputType, ModPanelOutputType>('modPanel');
+
 type _PollCfg = typeof _PollEp;
 export type PollInputType = NonNullable<_PollCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PollCfg['execute']>[0]['input'];
 export type PollOutputType = Awaited<ReturnType<_PollCfg['execute']>>;
@@ -138,6 +144,7 @@ export const api = {
   markNotifications,
   messageAction,
   modAction,
+  modPanel,
   poll,
   reports,
   resetUsernamePassword,

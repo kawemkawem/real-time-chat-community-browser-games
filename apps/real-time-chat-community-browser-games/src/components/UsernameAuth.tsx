@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { loginWithRedirect } from 'zitejs/auth';
-import { createUsernameAccount, loginUsername } from 'zitejs/api';
+import { createUsernameAccount, loginUsername } from '../lib/api';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Checkbox } from '@project/components/ui/checkbox';
@@ -56,6 +56,7 @@ export default function UsernameAuth({ onAuthenticated }: Props) {
           {error && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
           <Button className="w-full" type="submit" disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{mode === 'signup' ? 'Create account' : 'Sign in'}</Button>
         </form>
+        <p className="mt-4 text-center text-xs text-muted-foreground">To protect the community from repeat-ban accounts, a device identifier and your network IP address are checked when you sign in.</p>
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />optional<span className="h-px flex-1 bg-border" /></div>
         <Button variant="outline" className="w-full" onClick={() => loginWithRedirect()}><Mail className="mr-2 h-4 w-4" />Use email or Google instead</Button>
       </section>

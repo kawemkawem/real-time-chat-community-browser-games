@@ -375,6 +375,24 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "fwChiy3mPrp",
+          "sdkName": "lastIp",
+          "definition": {
+            "name": "Last IP",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fiEidTN39wn",
+          "sdkName": "deviceId",
+          "definition": {
+            "name": "Device ID",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -940,6 +958,113 @@
         },
         {
           "id": "fjJ7zujeLMs",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8Nbr7hj87R",
+      "sdkName": "filteredWords",
+      "name": "Filtered Words",
+      "primaryFieldId": "f1yGqQjVmsi",
+      "fields": [
+        {
+          "id": "f1yGqQjVmsi",
+          "sdkName": "phrase",
+          "definition": {
+            "name": "Phrase",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "faiG2xxJjU2",
+          "sdkName": "addedBy",
+          "definition": {
+            "name": "Added By",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fx436NE7PDP",
+          "sdkName": "created",
+          "definition": {
+            "name": "Created",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "takmeF4aEFi",
+      "sdkName": "ipBans",
+      "name": "IP Bans",
+      "primaryFieldId": "foFvmjDUkUX",
+      "fields": [
+        {
+          "id": "foFvmjDUkUX",
+          "sdkName": "ipAddress",
+          "definition": {
+            "name": "IP Address",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqBufzmeJWL",
+          "sdkName": "deviceId",
+          "definition": {
+            "name": "Device ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f94XNiaF8VJ",
+          "sdkName": "profileId",
+          "definition": {
+            "name": "Profile ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fecW8aQWX9M",
+          "sdkName": "reason",
+          "definition": {
+            "name": "Reason",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2VYUQPgcfd",
+          "sdkName": "bannedBy",
+          "definition": {
+            "name": "Banned By",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fshNsRUqYqa",
           "sdkName": "created",
           "definition": {
             "name": "Created",

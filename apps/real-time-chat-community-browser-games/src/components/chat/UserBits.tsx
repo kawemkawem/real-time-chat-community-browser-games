@@ -2,15 +2,19 @@ import { cn } from '@project/components/lib/utils';
 import { ROLE_STYLE } from '../../lib/shared';
 import { item } from '../../lib/catalog';
 
+const HOLIDAY_MARK: Record<string, string> = {
+  'deco-santa-hat': '🎅',
+  'deco-reindeer': '🦌',
+  'deco-snowflake-halo': '❄️',
+};
+
 export function UserAvatar({ url, name, className, deco }: { url?: string; name?: string; className?: string; deco?: string }) {
   const ring = item(deco)?.cls;
-  return url ? (
-    <img src={url} alt="" className={cn('h-9 w-9 shrink-0 rounded-full object-cover', className, ring)} />
-  ) : (
-    <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground', className, ring)}>
-      {(name || '?').slice(0, 1).toUpperCase()}
-    </div>
-  );
+  const avatar = url
+    ? <img src={url} alt="" className={cn('h-9 w-9 shrink-0 rounded-full object-cover', className, ring)} />
+    : <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground', className, ring)}>{(name || '?').slice(0, 1).toUpperCase()}</div>;
+  const mark = deco && HOLIDAY_MARK[deco];
+  return <span className="relative inline-flex shrink-0">{avatar}{mark && <span aria-hidden="true" className={cn('pointer-events-none absolute z-10 select-none', deco === 'deco-santa-hat' ? '-right-1 -top-3 rotate-[22deg] text-lg' : deco === 'deco-reindeer' ? '-right-1 -top-2 text-lg' : '-right-2 -top-2 text-sm')}>{mark}</span>}</span>;
 }
 
 export const nameColor = (color?: string) => item(color)?.cls || '';

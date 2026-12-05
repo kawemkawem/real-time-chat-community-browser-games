@@ -16,15 +16,18 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
   const [agree, setAgree] = useState(false);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [accessBlocked, setAccessBlocked] = useState('');
   const [authKey, setAuthKey] = useState(0);
 
   useEffect(() => {
     if (isLoading) return;
     if (!user && !getUsernameSession()) { setMe(null); setChecking(false); return; }
     setChecking(true);
-    poll({}).then((r) => setMe(r.me)).catch((e) => {
+    poll({}).then((r) => { setAccessBlocked(''); setMe(r.me); }).catch((e) => {
+      const message = errMsg(e);
       clearUsernameSession(); setMe(null); setChecking(false);
-      if (user) toast.error(errMsg(e));
+      if (message.startsWith('Access blocked:')) setAccessBlocked(message);
+      if (user) toast.error(message);
     }).finally(() => setChecking(false));
   }, [isLoading, user, authKey]);
 
@@ -37,6 +40,7 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
   };
 
   if (isLoading || checking) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+  if (accessBlocked) return <Center><h1 className="font-display text-3xl text-destructive">Access blocked</h1><p className="mt-3 text-sm text-muted-foreground">{accessBlocked}</p><Button variant="outline" className="mt-6" onClick={signOut}>Return to home</Button></Center>;
   if (!me) return <UsernameAuth onAuthenticated={acceptSession} />;
   if (me.bannedUntil && new Date(me.bannedUntil) > new Date()) return (
     <Center><h1 className="font-display text-3xl text-destructive">You are banned</h1><p className="mt-2 text-muted-foreground">Reason: {me.banReason || 'none'}</p><p className="text-sm text-muted-foreground">Until {new Date(me.bannedUntil).getFullYear() > 2100 ? 'forever' : new Date(me.bannedUntil).toLocaleString()}</p><Button variant="outline" className="mt-6" onClick={signOut}>Sign out</Button></Center>

@@ -8,6 +8,7 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';
 import { Label } from '@project/components/ui/label';
+import { Switch } from '@project/components/ui/switch';
 import { toast } from 'sonner';
 import { errMsg } from '../lib/shared';
 import { UserAvatar, RoleBadge } from '../components/chat/UserBits';
@@ -22,6 +23,7 @@ export default function Settings() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(() => typeof localStorage === 'undefined' || localStorage.getItem('holiday-snow') !== 'off');
   const { upload, isUploading } = useUpload();
   const [picker, setPicker] = useState<'avatarUrl' | 'bannerUrl' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -38,6 +40,12 @@ export default function Settings() {
   const save = async () => {
     setSaving(true);
     try { await updateProfile(form); toast.success('Profile saved'); } catch (e) { toast.error(errMsg(e)); } finally { setSaving(false); }
+  };
+
+  const toggleSnow = (enabled: boolean) => {
+    setSnowEnabled(enabled);
+    localStorage.setItem('holiday-snow', enabled ? 'on' : 'off');
+    window.dispatchEvent(new CustomEvent('holiday-snow-change', { detail: enabled }));
   };
 
   const saveCredentials = async () => {
@@ -89,6 +97,10 @@ export default function Settings() {
           </div>
         </div>
       </div>
+      <section className="mt-6 flex items-center justify-between gap-4 rounded-2xl border bg-card p-6">
+        <div><h2 className="text-lg font-semibold">Holiday snowfall</h2><p className="mt-1 text-sm text-muted-foreground">Snowflakes stay behind the page and never block clicks.</p></div>
+        <Switch checked={snowEnabled} onCheckedChange={toggleSnow} aria-label="Show falling snow" />
+      </section>
       <section className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
         <div><h2 className="text-lg font-semibold">Login &amp; password</h2><p className="mt-1 text-sm text-muted-foreground">Sign in with a username and password, with no email required.</p></div>
         {hasPassword ? <p className="text-sm">Signed in as <strong>{username}</strong></p> : <div><Label htmlFor="login-username">Username</Label><Input id="login-username" autoComplete="username" maxLength={20} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="3–20 letters, numbers or underscores" /></div>}

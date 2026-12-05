@@ -2,14 +2,16 @@ import { z } from 'zod';
 import { createEndpoint, ZiteError } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { createSessionToken, createPasswordHash, hashText, safeEqual, safeProfile } from '../lib/usernameAuth';
+import { assertIdentityNotBanned } from '../lib/server';
 
 const fail = (message: string): never => { throw new ZiteError({ code: 'BAD_REQUEST', message, userFacingMessage: message }); };
 
 export default createEndpoint({
   description: 'Signs in with a username and password',
-  inputSchema: z.object({ username: z.string(), password: z.string() }),
+  inputSchema: z.object({ username: z.string(), password: z.string(), ipAddress: z.string().optional(), deviceId: z.string().optional() }),
   outputSchema: z.object({ token: z.string(), profile: z.any() }),
   execute: async ({ input }) => {
+    await assertIdentityNotBanned(input.ipAddress, input.deviceId);
     const username = input.username.trim().toLowerCase();
     const genericError = 'Username or password is incorrect.';
     if (!/^[a-z0-9_]{3,20}$/.test(username) || input.password.length > 128) return fail(genericError);

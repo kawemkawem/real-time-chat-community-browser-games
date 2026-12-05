@@ -33,7 +33,7 @@ export default function ChannelSidebar({ data, channelId, dmWith, groupId, profi
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between border-b px-4">
-        <Link to="/" className="font-display text-2xl text-primary">TT</Link>
+        <div className="flex items-center gap-2"><Link to="/" className="relative font-display text-2xl text-primary">TT<span aria-hidden="true" className="absolute -right-1 -top-2 text-[10px]">🎅</span></Link>{rank(data.me.role) >= 1 && <Link to="/mod" aria-label="Open moderation panel" title="Moderation panel" className="rounded-md bg-sky-500/15 p-1.5 text-sky-300"><Shield className="h-4 w-4" /></Link>}</div>
         <Notifications data={data} refresh={refresh} />
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto p-3">

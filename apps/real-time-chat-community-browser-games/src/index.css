@@ -6,38 +6,41 @@
 
 @layer base {
   :root {
+    /* Auto-restored theme variables */
+    --shadow-rgb: 0 0 0;
+
     --font-serif: ui-serif;
 
     /* ============================================
        THEME SYSTEM VARIABLES - DO NOT REMOVE
        ============================================ */
-    --background: 218 60% 7%;
-    --foreground: 210 40% 96%;
-    --muted: 218 40% 14%;
-    --muted-foreground: 215 22% 65%;
-    --popover: 218 52% 10%;
-    --popover-foreground: 210 40% 96%;
-    --border: 216 40% 18%;
-    --input: 216 40% 20%;
-    --card: 218 50% 10%;
-    --card-foreground: 210 40% 96%;
-    --primary: 199 95% 52%;
-    --primary-foreground: 218 60% 7%;
-    --secondary: 218 40% 16%;
-    --secondary-foreground: 210 40% 96%;
-    --accent: 210 70% 22%;
-    --accent-foreground: 199 95% 80%;
+    --background: 224 48% 7%;
+    --foreground: 210 35% 96%;
+    --muted: 222 36% 14%;
+    --muted-foreground: 215 20% 68%;
+    --popover: 224 45% 10%;
+    --popover-foreground: 210 35% 96%;
+    --border: 222 32% 20%;
+    --input: 222 32% 19%;
+    --card: 224 43% 10%;
+    --card-foreground: 210 35% 96%;
+    --primary: 0 76% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 151 33% 17%;
+    --secondary-foreground: 150 25% 94%;
+    --accent: 151 48% 22%;
+    --accent-foreground: 147 55% 82%;
     --destructive: 0 80% 58%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 199 95% 52%;
+    --ring: 0 76% 53%;
 
     --radius: 0.8rem;
 
-    --chart-1: 199 95% 52%;
-    --chart-2: 212 95% 68%;
-    --chart-3: 46 95% 60%;
-    --chart-4: 160 70% 50%;
-    --chart-5: 330 80% 65%;
+    --chart-1: 0 76% 53%;
+    --chart-2: 150 45% 42%;
+    --chart-3: 46 88% 60%;
+    --chart-4: 199 78% 57%;
+    --chart-5: 330 68% 62%;
 
     --sidebar-background: 218 55% 8%;
     --sidebar-foreground: 210 30% 85%;
@@ -71,6 +74,19 @@
   .dark {}
 }
 
+body.snow-enabled::after {
+  content: '';
+  position: fixed;
+  inset: -10px 0 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: radial-gradient(3px 3px at 18px 25px, hsl(var(--foreground)) 98%, transparent), radial-gradient(2px 2px at 70px 90px, hsl(var(--foreground)) 98%, transparent), radial-gradient(2px 2px at 140px 40px, hsl(var(--foreground)) 98%, transparent), radial-gradient(3px 3px at 210px 120px, hsl(var(--foreground)) 98%, transparent), radial-gradient(2px 2px at 290px 30px, hsl(var(--foreground)) 98%, transparent);
+  background-size: 320px 180px;
+  animation: gentle-snow 16s linear infinite;
+}
+@keyframes gentle-snow { to { transform: translateY(180px); } }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -78,8 +94,9 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
     background-image:
-      radial-gradient(ellipse 80% 60% at 50% 40%, hsl(205 90% 22% / 0.55), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 80% 100%, hsl(199 95% 40% / 0.18), transparent 70%);
+      radial-gradient(ellipse 78% 56% at 50% 28%, hsl(150 55% 13% / 0.58), transparent 72%),
+      radial-gradient(ellipse 66% 42% at 84% 100%, hsl(0 62% 24% / 0.14), transparent 70%),
+      linear-gradient(145deg, hsl(224 48% 7%), hsl(222 44% 9%) 58%, hsl(150 38% 9%));
     background-attachment: fixed;
     min-height: 100vh;
   }

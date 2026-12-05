@@ -2,15 +2,16 @@ import { z } from 'zod';
 import { createEndpoint, ZiteError } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { createPasswordHash, createSessionToken, hashText, safeProfile } from '../lib/usernameAuth';
-import { ensureChannels } from '../lib/server';
+import { assertIdentityNotBanned, ensureChannels } from '../lib/server';
 
 const fail = (message: string): never => { throw new ZiteError({ code: 'BAD_REQUEST', message, userFacingMessage: message }); };
 
 export default createEndpoint({
   description: 'Creates an account with a username and password',
-  inputSchema: z.object({ username: z.string(), password: z.string(), agreedTerms: z.boolean() }),
+  inputSchema: z.object({ username: z.string(), password: z.string(), agreedTerms: z.boolean(), ipAddress: z.string().optional(), deviceId: z.string().optional() }),
   outputSchema: z.object({ token: z.string(), profile: z.any() }),
   execute: async ({ input }) => {
+    await assertIdentityNotBanned(input.ipAddress, input.deviceId);
     const username = input.username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) fail('Username must be 3–20 letters, numbers or underscores.');
     if (input.password.length < 8 || input.password.length > 128) fail('Password must be at least 8 characters.');
